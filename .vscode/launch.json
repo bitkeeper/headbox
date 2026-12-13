@@ -1,0 +1,16 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Headbox: main.py",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${workspaceFolder}/backend/headbox/main.py",
+			"cwd": "${workspaceFolder}/backend/headbox",
+			"envFile": "${workspaceFolder}/backend/.env",
+			"python": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+			"console": "integratedTerminal",
+			"justMyCode": true
+		}
+	]
+}

@@ -1,0 +1,584 @@
+description: 'Headbox CamillaDSP Configuration
+
+
+  Several filter for headphones:
+
+  * mono
+
+  * phase invert
+
+  * gain
+
+  * ms-matrix
+
+  * crossfeed back BSB2 with several settings
+
+  * parametric EQ
+
+  * master volume'
+devices:
+  adjust_interval_s: 10
+  capture:
+    channels: 2
+    extra_samples: 0
+    format: S16_LE
+    labels: null
+    read_bytes: null
+    skip_bytes: null
+    type: Stdin
+  capture_samplerate: null
+  chunksize: 1024
+  enable_rate_adjust: false
+  multithreaded: null
+  playback:
+    channels: 2
+    device: plughw:2,0
+    format: S32_LE
+    type: Alsa
+  queuelimit: 1
+  rate_measure_interval_s: 1
+  resampler: null
+  samplerate: 44100
+  silence_threshold: -60
+  silence_timeout_s: 3
+  stop_on_rate_change: false
+  target_level: 0
+  volume_limit: null
+  volume_ramp_time_ms: 150
+  worker_threads: null
+filters:
+  BAL_L:
+    description: null
+    parameters:
+      gain: 0
+      inverted: false
+      mute: false
+      scale: dB
+    type: Gain
+  BAL_R:
+    description: null
+    parameters:
+      gain: 0
+      inverted: false
+      mute: false
+      scale: dB
+    type: Gain
+  BRR_L_in_L_ear:
+    description: null
+    parameters:
+      channel: 0
+      filename: /usr/share/camilladsp/coeffs/rooms/BRIR_R01_P1_E0_A-30_$samplerate$.wav
+      type: Wav
+    type: Conv
+  BRR_L_in_R_ear:
+    description: null
+    parameters:
+      channel: 1
+      filename: /usr/share/camilladsp/coeffs/rooms/BRIR_R01_P1_E0_A-30_$samplerate$.wav
+      type: Wav
+    type: Conv
+  BRR_R_in_L_ear:
+    description: null
+    parameters:
+      channel: 0
+      filename: /usr/share/camilladsp/coeffs/rooms/BRIR_R01_P1_E0_A30_$samplerate$.wav
+      type: Wav
+    type: Conv
+  BRR_R_in_R_ear:
+    description: null
+    parameters:
+      channel: 1
+      filename: /usr/share/camilladsp/coeffs/rooms/BRIR_R01_P1_E0_A30_$samplerate$.wav
+      type: Wav
+    type: Conv
+  PEQ_1:
+    description: 'PEQ band 1: LSC Fc 105 Hz Gain 6.4 dB Q 0.70'
+    parameters:
+      freq: 105
+      gain: 6.4
+      q: 0.7
+      type: Lowshelf
+    type: Biquad
+  PEQ_10:
+    description: 'PEQ band 10: HSC Fc 10000 Hz Gain 1.9 dB Q 0.70'
+    parameters:
+      freq: 10000
+      gain: 1.9
+      q: 0.7
+      type: Highshelf
+    type: Biquad
+  PEQ_2:
+    description: 'PEQ band 2: PK Fc 54 Hz Gain 0.7 dB Q 3.82'
+    parameters:
+      freq: 54
+      gain: 0.7
+      q: 3.82
+      type: Peaking
+    type: Biquad
+  PEQ_3:
+    description: 'PEQ band 3: PK Fc 71 Hz Gain -0.4 dB Q 3.10'
+    parameters:
+      freq: 71
+      gain: -0.4
+      q: 3.1
+      type: Peaking
+    type: Biquad
+  PEQ_4:
+    description: 'PEQ band 4: PK Fc 158 Hz Gain -1.9 dB Q 0.60'
+    parameters:
+      freq: 158
+      gain: -1.9
+      q: 0.6
+      type: Peaking
+    type: Biquad
+  PEQ_5:
+    description: 'PEQ band 5: PK Fc 2021 Hz Gain 1.9 dB Q 0.76'
+    parameters:
+      freq: 2021
+      gain: 1.9
+      q: 0.76
+      type: Peaking
+    type: Biquad
+  PEQ_6:
+    description: 'PEQ band 6: PK Fc 3899 Hz Gain -1.5 dB Q 6.00'
+    parameters:
+      freq: 3899
+      gain: -1.5
+      q: 6
+      type: Peaking
+    type: Biquad
+  PEQ_7:
+    description: 'PEQ band 7: PK Fc 4692 Hz Gain 1.7 dB Q 5.99'
+    parameters:
+      freq: 4692
+      gain: 1.7
+      q: 5.99
+      type: Peaking
+    type: Biquad
+  PEQ_8:
+    description: 'PEQ band 8: PK Fc 6326 Hz Gain -4.2 dB Q 5.14'
+    parameters:
+      freq: 6326
+      gain: -4.2
+      q: 5.14
+      type: Peaking
+    type: Biquad
+  PEQ_9:
+    description: 'PEQ band 9: PK Fc 9212 Hz Gain -2.8 dB Q 2.87'
+    parameters:
+      freq: 9212
+      gain: -2.8
+      q: 2.87
+      type: Peaking
+    type: Biquad
+  PEQ_Gain:
+    description: 'PEQ overall gain (AutoEq preamp)'
+    parameters:
+      gain: -6.3
+      inverted: false
+      mute: false
+      scale: dB
+    type: Gain
+  Stereo Image gain:
+    description: null
+    parameters:
+      fader: Aux2
+      limit: 12
+      ramp_time_ms: null
+    type: Volume
+  XF_Cross:
+    description: null
+    parameters:
+      freq: 700
+      type: LowpassFO
+    type: Biquad
+  XF_Cross_gain:
+    description: null
+    parameters:
+      gain: -5.5
+      inverted: false
+      mute: false
+      scale: dB
+    type: Gain
+  XF_Direct:
+    description: null
+    parameters:
+      freq: 884.2952693621635
+      gain: -2.5
+      q: 0.5
+      type: Lowshelf
+    type: Biquad
+  XF_Headroom:
+    description: null
+    parameters:
+      fader: Aux4
+      limit: 0
+      ramp_time_ms: null
+    type: Volume
+  invertphase:
+    description: null
+    parameters:
+      gain: 0
+      inverted: true
+      mute: false
+      scale: dB
+    type: Gain
+  pregain:
+    description: null
+    parameters:
+      fader: Aux1
+      limit: 12
+      ramp_time_ms: null
+    type: Volume
+mixers:
+  BRR_IN:
+    channels:
+      in: 2
+      out: 4
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 0
+        gain: -6
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 0
+        gain: -6
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 2
+      mute: false
+      sources:
+      - channel: 1
+        gain: -6
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 3
+      mute: false
+      sources:
+      - channel: 1
+        gain: -6
+        inverted: false
+        mute: false
+        scale: dB
+  BRR_OUT:
+    channels:
+      in: 4
+      out: 2
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 1
+        gain: 0
+        inverted: false
+        mute: false
+        scale: dB
+      - channel: 3
+        gain: 0
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 2
+        gain: 0
+        inverted: false
+        mute: false
+        scale: dB
+      - channel: 0
+        gain: 0
+        inverted: false
+        mute: false
+        scale: dB
+  MS:
+    channels:
+      in: 2
+      out: 2
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 0
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+      - channel: 1
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 0
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+      - channel: 1
+        gain: -3
+        inverted: true
+        mute: false
+        scale: dB
+  Mono:
+    channels:
+      in: 2
+      out: 2
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 0
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+      - channel: 1
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 0
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+      - channel: 1
+        gain: -3
+        inverted: false
+        mute: false
+        scale: dB
+  XF_IN:
+    channels:
+      in: 2
+      out: 4
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 0
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 0
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+    - dest: 2
+      mute: false
+      sources:
+      - channel: 1
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+    - dest: 3
+      mute: false
+      sources:
+      - channel: 1
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+  XF_OUT:
+    channels:
+      in: 4
+      out: 2
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 1
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+      - channel: 3
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 2
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+      - channel: 0
+        gain: 0
+        inverted: false
+        mute: false
+        scale: null
+pipeline:
+- bypassed: true
+  description: mono
+  name: Mono
+  type: Mixer
+- bypassed: true
+  channels: null
+  description: pregain
+  names:
+  - pregain
+  type: Filter
+- bypassed: true
+  channels:
+  - 1
+  description: invert_phase
+  names:
+  - invertphase
+  type: Filter
+- bypassed: true
+  description: ms_in
+  name: MS
+  type: Mixer
+- bypassed: true
+  channels:
+  - 1
+  description: ms_depth
+  names:
+  - Stereo Image gain
+  type: Filter
+- bypassed: true
+  description: ms_out
+  name: MS
+  type: Mixer
+- bypassed: true
+  description: xf_in
+  name: XF_IN
+  type: Mixer
+- bypassed: true
+  channels:
+  - 0
+  - 3
+  description: xf_cross
+  names:
+  - XF_Cross
+  type: Filter
+- bypassed: true
+  channels:
+  - 0
+  - 3
+  description: xf_cross_gain
+  names:
+  - XF_Cross_gain
+  type: Filter
+- bypassed: true
+  channels:
+  - 1
+  - 2
+  description: xf_direct
+  names:
+  - XF_Direct
+  type: Filter
+- bypassed: true
+  description: xf_out
+  name: XF_OUT
+  type: Mixer
+- bypassed: true
+  channels:
+  - 0
+  - 1
+  description: xf_headroom
+  names:
+  - XF_Headroom
+  type: Filter
+- bypassed: true
+  description: brr_in
+  name: BRR_IN
+  type: Mixer
+- bypassed: true
+  channels:
+  - 0
+  description: brr_room
+  names:
+  - BRR_L_in_R_ear
+  type: Filter
+- bypassed: true
+  channels:
+  - 1
+  description: brr_room
+  names:
+  - BRR_L_in_L_ear
+  type: Filter
+- bypassed: true
+  channels:
+  - 2
+  description: brr_room
+  names:
+  - BRR_R_in_R_ear
+  type: Filter
+- bypassed: true
+  channels:
+  - 3
+  description: brr_room
+  names:
+  - BRR_R_in_L_ear
+  type: Filter
+- bypassed: true
+  description: brr_out
+  name: BRR_OUT
+  type: Mixer
+- bypassed: true
+  channels: null
+  description: peq
+  names:
+  - PEQ_Gain
+  - PEQ_1
+  - PEQ_2
+  - PEQ_3
+  - PEQ_4
+  - PEQ_5
+  - PEQ_6
+  - PEQ_7
+  - PEQ_8
+  - PEQ_9
+  - PEQ_10
+  type: Filter
+- bypassed: true
+  channels:
+  - 0
+  description: balance
+  names:
+  - BAL_L
+  type: Filter
+- bypassed: true
+  channels:
+  - 1
+  description: balance
+  names:
+  - BAL_R
+  type: Filter
+processors: null
+title: Headbox

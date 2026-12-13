@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/pkg-info.mk
+
+# One version for headbox: debian/changelog, settings.py (main.py --version) and ui/package.json.
+PY_VERSION := $(shell sed -n "s/^VERSION = '\(.*\)'/\1/p" backend/headbox/settings.py)
+UI_VERSION := $(shell sed -n 's/^  "version": "\(.*\)",/\1/p' ui/package.json)
+ifneq ($(PY_VERSION),$(DEB_VERSION))
+$(error backend/headbox/settings.py version $(PY_VERSION) differs from debian/changelog $(DEB_VERSION))
+endif
+ifneq ($(UI_VERSION),$(DEB_VERSION))
+$(error ui/package.json version $(UI_VERSION) differs from debian/changelog $(DEB_VERSION))
+endif
+
+%:
+	dh $@
+
+# The UI build; npm ci needs internet (DEBIAN_PACKAGE_PLAN.md §6).
+override_dh_auto_build:
+	cd ui && npm ci && npm run build
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cd backend && PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -p no:cacheprovider tests
+	cd ui && npm test
+endif
+
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -rf ui/dist
+
+# The backend modules are private, started as a script (not in dist-packages).
+override_dh_python3:
+	dh_python3 /usr/share/headbox/backend

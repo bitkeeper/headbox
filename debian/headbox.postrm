@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+# On purge, remove the state (presets, EQ profiles, AutoEq list) and the copied CamillaDSP config.
+# The headbox user is kept (Debian practice).
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/headbox
+    rm -f /usr/share/camilladsp/configs/headbox.yml /usr/share/camilladsp/configs/headbox.yml.dpkg-old
+fi
+
+#DEBHELPER#
+
+exit 0

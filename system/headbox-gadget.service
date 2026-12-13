@@ -1,0 +1,20 @@
+[Unit]
+Description=Headbox USB gadget (the Pi as USB sound card for a pc)
+Documentation=file:///usr/share/doc/headbox/USB_OTG_PLAN.md
+# configfs, where the gadget is made
+Requires=sys-kernel-config.mount
+After=sys-kernel-config.mount systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# HEADBOX_USB_RATES and HEADBOX_USB_BITS (docs/USB_OTG_PLAN.md phase 7); the script's defaults without it
+EnvironmentFile=-/etc/headbox/headbox.conf
+# skipped (not failed) without a USB device controller: no dwc2 overlay, or no USB OTG. Waits up to
+# 10 s for the controller at boot
+ExecCondition=/usr/share/headbox/system/headbox-gadget.sh condition
+ExecStart=/usr/share/headbox/system/headbox-gadget.sh start
+ExecStop=/usr/share/headbox/system/headbox-gadget.sh stop
+
+[Install]
+WantedBy=multi-user.target

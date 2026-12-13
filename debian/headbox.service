@@ -1,0 +1,31 @@
+[Unit]
+Description=Headbox headphone control surface for CamillaDSP
+Documentation=file:///usr/share/doc/headbox/README.md
+After=network.target camilladsp.service
+
+[Service]
+Type=simple
+User=headbox
+Group=headbox
+# the ALSA controls: whether an Alsa source's device has a pitch control (amixer -c <card> controls)
+SupplementaryGroups=audio
+EnvironmentFile=-/etc/headbox/headbox.conf
+Environment=HEADBOX_UI_DIR=/usr/share/headbox/ui
+ConfigurationDirectory=headbox
+StateDirectory=headbox
+ExecStart=/usr/bin/python3 /usr/share/headbox/backend/main.py
+Restart=on-failure
+RestartSec=5
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+# the backend downloads the missing room files of rooms.yml to HEADBOX_COEFFS_DIR. systemd doesn't
+# expand variables here: for another HEADBOX_COEFFS_DIR add it with `sudo systemctl edit headbox`
+ReadWritePaths=-/usr/share/camilladsp/coeffs
+# the USB source swaps the gadget's capture into moOde's headbox.yml (HEADBOX_CDSP_CONFIG), in place. The
+# folder, not the file: a file mount would keep pointing at the old file when moOde replaces it
+ReadWritePaths=-/usr/share/camilladsp/configs
+
+[Install]
+WantedBy=multi-user.target

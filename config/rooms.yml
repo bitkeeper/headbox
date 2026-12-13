@@ -1,0 +1,38 @@
+# Binaural room responses (BRIR_PLAN.md phase 2), index 0 = ROOM 1, at most 5 rooms (more are ignored)
+# label: name of the room, shown next to its led in the room view
+# left: the response of the left speaker (-30°), right: of the right speaker (+30°)
+#   file name only (*.wav), without the sample rate. The files are in HEADBOX_COEFFS_DIR/rooms
+#   (default /usr/share/camilladsp/coeffs/rooms), one per sample rate: <name>_44100.wav (the
+#   original) and <name>_<rate>.wav for HEADBOX_ROOM_RATES, made with sox (BRIR_PLAN.md phases 4, 6)
+#   both files have 2 channels: 0 = left ear, 1 = right ear, 44.1 kHz
+# gain: optional room gain in dB on the BRR_IN paths, default -6. The gains below make the room as
+#   loud as without the room for centred sound (RMS of pink noise, measured 2026-11-10, BRIR_PLAN.md)
+# url: optional base url of the left and right file: at startup headbox downloads <url>/<left> and
+#   <url>/<right> when they are missing in HEADBOX_COEFFS_DIR/rooms (BRIR_PLAN.md phase 5). Without a url
+#   copy the files by hand. The rooms below are from the ASH-IR dataset (CC BY-NC-SA 4.0), at a fixed
+#   commit so the files can't change.
+- label: Room 1
+  left: BRIR_R01_P1_E0_A-30.wav
+  right: BRIR_R01_P1_E0_A30.wav
+  gain: -6.8
+  url: https://raw.githubusercontent.com/ShanonPearce/ASH-IR-Dataset/af0d3f51e19cf74dc77a603fd3135a14d8aeb29e/BRIRs/R01
+- label: Room 2
+  left: BRIR_R02_P1_E0_A-30.wav
+  right: BRIR_R02_P1_E0_A30.wav
+  gain: -6.3
+  url: https://raw.githubusercontent.com/ShanonPearce/ASH-IR-Dataset/af0d3f51e19cf74dc77a603fd3135a14d8aeb29e/BRIRs/R02
+- label: Room 3
+  left: BRIR_R03_P1_E0_A-30.wav
+  right: BRIR_R03_P1_E0_A30.wav
+  gain: -8.0
+  url: https://raw.githubusercontent.com/ShanonPearce/ASH-IR-Dataset/af0d3f51e19cf74dc77a603fd3135a14d8aeb29e/BRIRs/R03
+- label: Room 4
+  left: BRIR_R04_P1_E0_A-30.wav
+  right: BRIR_R04_P1_E0_A30.wav
+  gain: -7.1
+  url: https://raw.githubusercontent.com/ShanonPearce/ASH-IR-Dataset/af0d3f51e19cf74dc77a603fd3135a14d8aeb29e/BRIRs/R04
+- label: Room 5
+  left: BRIR_R05A_P1_E0_A-30.wav
+  right: BRIR_R05A_P1_E0_A30.wav
+  gain: -7.6
+  url: https://raw.githubusercontent.com/ShanonPearce/ASH-IR-Dataset/af0d3f51e19cf74dc77a603fd3135a14d8aeb29e/BRIRs/R05

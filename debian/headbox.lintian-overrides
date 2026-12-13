@@ -1,0 +1,6 @@
+# The UI build is served by the backend, not documentation.
+headbox: package-contains-documentation-outside-usr-share-doc [usr/share/headbox/ui/index.html]
+headbox: package-contains-documentation-outside-usr-share-doc [usr/share/headbox/ui/robots.txt]
+# prerm stops the instances of headbox-source@.service by a glob (the backend starts them, there is
+# no fixed list), which deb-systemd-invoke doesn't take
+headbox: maintainer-script-calls-systemctl [prerm:*]

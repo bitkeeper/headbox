@@ -1,0 +1,21 @@
+# Crossfeed modes of the crossfeed view (bs2b, see bs2b.py), index 0 = the first mode,
+# at most 5 modes (more are ignored)
+# label: name of the mode, shown next to its led in the crossfeed view
+# freq:  cut frequency of the lowpass filter of the cross path in Hz
+# level: crossfeed level in dB, positive like bs2b (lower is stronger); the feedback knob subtracts
+#        its value from it, limited to bs2b's 1 .. 15 dB
+- label: Mild
+  freq: 650
+  level: 13.5
+- label: Jan Meijer
+  freq: 650
+  level: 9.5
+- label: Chu Moy
+  freq: 700
+  level: 6
+- label: 30° 3 meter
+  freq: 700
+  level: 4.5
+- label: Strong
+  freq: 700
+  level: 3

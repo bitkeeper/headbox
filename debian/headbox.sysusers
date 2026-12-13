@@ -1,0 +1,3 @@
+# System user for headbox.service. CamillaDSP is reached over the network; the unit adds the group
+# audio (SupplementaryGroups) to read the ALSA controls of the sources.
+u headbox - "Headbox backend" /var/lib/headbox

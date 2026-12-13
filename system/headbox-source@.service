@@ -1,0 +1,31 @@
+[Unit]
+Description=Headbox CamillaDSP for the source %i (an Alsa source of sources.yml)
+Documentation=file:///usr/share/doc/headbox/USB_OTG_PLAN.md
+# not enabled: the backend starts it when the source is selected and stops it for another source.
+# It owns the DAC while it runs; moOde's CamillaDSP (alsa_cdsp) must not hold it.
+# The gadget, when this source is the USB gadget; only orders, other sources don't need it
+After=headbox-gadget.service sound.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=headbox
+Group=headbox
+SupplementaryGroups=audio
+StateDirectory=headbox
+# written by the backend before each start: the device, its card, rate control and fixed rate, and
+# the config (moOde's headbox.yml with this source's capture swapped in, phases 8 and 9)
+EnvironmentFile=/var/lib/headbox/source-%i.env
+# camilladsp -m -r <rate> -p 1234 -a 0.0.0.0 <config>
+# -m: start muted. The backend applies the Headbox volume and mute within 2 s once it sees the
+# config (title Headbox); without a backend it stays silent instead of starting at 0 dB.
+# No statefile: the backend owns the state; moOde's statefile belongs to alsa_cdsp's CamillaDSP.
+ExecStart=/usr/share/headbox/system/headbox-source.sh
+# CamillaDSP exits with status 0 on a capture error (pc unplugged, rate refused) and when the pc
+# changes the rate: restart always, without a start limit, so it comes back by itself when the
+# sender is back. Soon: every track at another rate waits for this (docs/USB_OTG_PLAN.md phase 12).
+# `systemctl stop` stops it.
+Restart=always
+RestartSec=100ms
+# realtime priority for the audio threads
+LimitRTPRIO=95

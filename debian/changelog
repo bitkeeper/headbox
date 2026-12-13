@@ -1,0 +1,162 @@
+headbox (0.6.0) unstable; urgency=medium
+
+  * A second layout of the main page, "meters": wide analog VU meters on
+    top of Balance, Mode, Gain and MS-Matrix at half height. A tap on the
+    version label in the Volume box switches between the classic layout and
+    the meters layout. The choice (ui_layout) is a main setting, kept in
+    state.yml; all open UIs follow it. The classic layout is unchanged.
+  * The level view is split into a bar view (classic) and a VU view
+    (meters); the IN / OUT choice of the levels stays when the layout is
+    switched.
+
+ -- bitkeeper <headbox@bitlab.nl>  Sat, 28 Nov 2026 21:03:24 +0100
+
+headbox (0.5.3) unstable; urgency=medium
+
+  * The crossfeed feedback knob changes the bs2b level of the selected mode
+    instead of only the cross path: the cross gain and the lowshelf of the
+    direct path change together, so turning the knob no longer adds bass.
+    The level stays within bs2b's 1 to 15 dB. Changes while the knob is
+    turned are throttled to one CamillaDSP update per 0.1 s.
+  * headbox.yml: the XF_Feedback filter on fader Aux3 is removed.
+
+ -- bitkeeper <headbox@bitlab.nl>  Sat, 28 Nov 2026 19:35:02 +0100
+
+headbox (0.5.2) unstable; urgency=medium
+
+  * The level meters drop to the floor when CamillaDSP stalls (the USB
+    source stopped): when no level event arrives for 0.5 s, and when the
+    events keep repeating the same levels. They return with new levels.
+  * A stop or restart of the service with a UI connected takes about 2 s
+    instead of 45 to 60 s.
+  * Very dark gray instead of white where the browser window is taller than
+    the UI.
+
+ -- bitkeeper <headbox@bitlab.nl>  Mon, 23 Nov 2026 21:06:35 +0100
+
+headbox (0.5.1) unstable; urgency=medium
+
+  * Every value from the UI and the state file is checked: a value of the
+    wrong type is ignored (the UI gets the current one back), a level out of
+    range is clamped. A preset number out of range no longer stops the
+    handler. A volume from the UI stays within the knob's -60..0 dB; a volume
+    followed from CamillaDSP is kept as it is.
+  * A stop of the service (systemctl stop, a package upgrade) writes a change
+    made within the last 2 s, which was lost before; the backend stops
+    cleanly on SIGTERM.
+  * A stored preset no longer changes with the current settings when a PEQ
+    band is changed in place.
+  * Room files: a part file that can't be read is reported as such, not as
+    a folder without write access.
+  * Backend review (docs/BACKEND_REVIEW.md): dead code removed, names that
+    say what the code does, the handler split into state, sources and PEQ
+    profiles, and tests of the handlers and the source switching.
+
+ -- bitkeeper <headbox@bitlab.nl>  Thu, 19 Nov 2026 19:45:28 +0100
+
+headbox (0.5.0) unstable; urgency=medium
+
+  * The clock drift of an Alsa source: CamillaDSP adjusts the device's pitch
+    control when it has one (the USB gadget), else its Slip resampler follows
+    the sender's clock instead of AsyncSinc. The pitch control is looked up
+    with amixer once per session and source; the option rate_adjust in
+    sources.yml is ignored with a warning.
+  * headbox.service gets the group audio, to read the ALSA controls.
+  * Shorter wait at a track start on USB at another rate: the source unit
+    restarts CamillaDSP after 200 ms (was 1 s), and the backend looks for it
+    every 0.25 s (was 2 s) while it plays. The log line of the applied
+    state has its time, with GetConfig and SetConfig.
+  * The parsed jsonpath expressions of the config changes are cached: an
+    apply took 1.3 s (63 parses of ~20 ms on the Pi), now a few ms after the
+    first one. Changes from the UI are faster too.
+  * An upgrade keeps the output device of the headbox.yml it replaces
+    (devices.playback.device and .format, and the Stdin capture's format,
+    as moOde's Apply sets them): pressing Apply in moOde is only needed once,
+    after the first install. headbox.yml.dpkg-old is only kept for other
+    local changes.
+  * The main volume and mute follow CamillaDSP: a change with moOde's knob
+    or in the CamillaDSP GUI shows in headbox within 0.5 s and is stored.
+    On the moOde source CamillaDSP's volume wins at a start (moOde's
+    statefile), on an Alsa source headbox's.
+  * The pc's volume slider and mute on the USB source (HEADBOX_USB_VOLUME,
+    default yes): the gadget has a volume and mute control, linked to
+    CamillaDSP's main fader in both directions; headbox's knob follows it.
+    Its range is -60..0 dB in 0.25 dB steps, the knob's range. The gadget's
+    bcdDevice changes (base 0x03): the pc sees a new device.
+  * USB: stop_on_inactive false in the shipped sources.yml (a pause or the
+    next track at the same rate starts at once), RestartSec=100ms, and the
+    jsonpath cache filled in the background at the start (the first apply
+    isn't slow).
+  * camilladsp-setrate is no longer used: headbox-source-setrate@.service and
+    the Recommends are removed. setrate 2.2.1 doesn't speak CamillaDSP 5's
+    websocket protocol, and a rate change of the pc is handled by CamillaDSP
+    exiting and its unit starting it again at the new rate.
+
+ -- bitkeeper <headbox@bitlab.nl>  Mon, 16 Nov 2026 22:30:00 +0100
+
+headbox (0.4.0) unstable; urgency=medium
+
+  * Sources: up to four audio sources in /etc/headbox/sources.yml, of type
+    Stdin (moOde's players through alsa_cdsp, optionally MPD paused or stopped
+    on a switch and played again on return) or Alsa (a capture device of the
+    Pi). Default moOde and USB.
+  * USB OTG: the Pi as a USB sound card for a pc (headbox-gadget.service,
+    with dtoverlay=dwc2,dr_mode=peripheral set by hand). Rates and bit depth
+    in headbox.conf (HEADBOX_USB_RATES, HEADBOX_USB_BITS).
+  * An Alsa source runs its own CamillaDSP (headbox-source@<id>.service),
+    started and stopped by the backend through a polkit rule; its capture is
+    swapped into moOde's headbox.yml while it plays and the original put back
+    on the switch back, on upgrade and on remove (prerm).
+  * A source whose device is off waits with an orange LED and plays when the
+    device comes; the USB LED is orange without a pc.
+  * The UI reloads itself after a backend restart.
+  * Recommends: polkitd, mpc, camilladsp-setrate, alsa-utils.
+
+ -- bitkeeper <headbox@bitlab.nl>  Mon, 16 Nov 2026 20:45:00 +0100
+
+headbox (0.3.0) unstable; urgency=medium
+
+  * Room files per sample rate: the room files are in
+    HEADBOX_COEFFS_DIR/rooms as <name>_<rate>.wav, and CamillaDSP picks the
+    file of the rate it runs at ($samplerate$ in the filter file name).
+  * The files for the other rates are made with sox from the 44.1 kHz
+    originals, at startup and with --download-rooms. New setting
+    HEADBOX_ROOM_RATES, default 48000,88200,96000.
+  * At a rate without room files the config update is sent again without the
+    room, so the other settings still apply.
+  * --download-rooms run as root gives the room files to the headbox user.
+  * headbox.yml: the right speaker's right-ear path used the left-ear channel.
+  * Recommends: sox.
+
+ -- bitkeeper <headbox@bitlab.nl>  Tue, 10 Nov 2026 17:58:52 +0100
+
+headbox (0.2.1) unstable; urgency=medium
+
+  * CamillaDSP on another computer: only check and download the room files
+    when HEADBOX_COEFFS_DIR exists on this computer, so the room view no longer
+    marks every room as missing.
+  * New setting HEADBOX_ROOM_DOWNLOAD: auto (default), on or off.
+  * --download-rooms stops with exit code 1 when HEADBOX_COEFFS_DIR doesn't
+    exist on this computer.
+
+ -- bitkeeper <headbox@bitlab.nl>  Tue, 10 Nov 2026 17:05:10 +0100
+
+headbox (0.2.0) unstable; urgency=medium
+
+  * Download the missing room files of rooms.yml at startup, in the background,
+    from the new url field of a room; retried for 5 minutes without network.
+  * Room view: a broken-link icon next to a room whose files are missing, and
+    an orange LED when that room is selected.
+  * main.py --download-rooms: download the missing room files once and exit.
+  * Service: write access to /usr/share/camilladsp/coeffs (ReadWritePaths=).
+  * Log INFO messages again (logging was configured after the first log call).
+  * Keep the gain in the range of the knob, default 0 dB.
+  * EQ editor: close the AutoEq search on import, rename a profile with hold.
+
+ -- bitkeeper <headbox@bitlab.nl>  Mon, 09 Nov 2026 22:05:04 +0100
+
+headbox (0.1.0) unstable; urgency=medium
+
+  * Initial release.
+
+ -- bitkeeper <headbox@bitlab.nl>  Sun, 25 Oct 2026 17:35:40 +0100

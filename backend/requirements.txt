@@ -1,0 +1,10 @@
+camilladsp
+python-socketio
+asyncify
+click
+aiohttp
+jsonpath-ng
+aiofiles
+click
+aiofiles
+anyio

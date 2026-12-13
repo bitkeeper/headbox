@@ -1,0 +1,134 @@
+/* fixed size kiosk display (1920 x 550): no page scrolling and no scrollbars, also when the
+   browser window is a bit smaller than the ui */
+html,
+body {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* area the ui does not fill when the browser window is taller than needed */
+html {
+  background-color: #101112;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.App {
+  text-align: center;
+  /* panel red with a subtle vertical gradient (light from the top), #A83339 in the middle */
+  background: linear-gradient(#b4393f, #9a2e34);
+  height: 550px;
+  width: 100%;
+}
+
+.hbox {
+  display: flex;
+  flex-direction: row;
+}
+
+.vbox {
+  display: flex;
+  flex-direction: column;
+}
+
+/* hardware style buttons (Nord style), used by all sections:
+   a dark beveled frame with a rounded pill (::before) in it, the pill color sets the variant */
+.button-grey,
+.button-black,
+.button-red {
+  position: relative;
+  box-sizing: border-box;
+  width: 90px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 2px 3px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.button-grey::before,
+.button-black::before,
+.button-red::before {
+  content: '';
+  position: absolute;
+  inset: 6px 9px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* the frame has the color of the pill, a bit darker */
+.button-grey {
+  background: linear-gradient(#a9aaae, #6e6f73);
+}
+
+.button-grey::before {
+  background: linear-gradient(#d4d5d8, #8f9094);
+}
+
+.button-black {
+  background: linear-gradient(#36373a, #161718);
+}
+
+.button-black::before {
+  background: linear-gradient(#4a4b4e, #232426);
+}
+
+/* store: red like the store button of a Nord */
+.button-red {
+  background: linear-gradient(#c8493d, #8c231d);
+}
+
+.button-red::before {
+  background: linear-gradient(#ec6a5c, #b8322a);
+}
+
+/* pressed: the pill moves down a bit and gets darker */
+.button-grey:active::before,
+.button-black:active::before,
+.button-red:active::before {
+  transform: translateY(1px);
+  filter: brightness(0.85);
+}
+
+/* eq editor: an amber mark where a value differs from the profile, empty space when equal */
+.mark-amber {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.mark-amber.on {
+  background: #ffb43a;
+  box-shadow: 0 0 6px #ff9d00;
+}
+
+/* was in headphone.css, but CRA applied it globally to all sections */
+li:not(:last-child) {
+  margin-bottom: 10px;
+}

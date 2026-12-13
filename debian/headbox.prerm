@@ -1,0 +1,29 @@
+#!/bin/sh
+set -e
+
+# Put the base capture back in moOde's headbox.yml when an Alsa source's is still in it
+# (docs/USB_OTG_PLAN.md, phases 8 and 9): otherwise moOde can't play after a remove while an Alsa
+# source plays, and an upgrade would keep the file as a local change (.dpkg-old). On an upgrade the
+# restarted backend swaps the source's capture in again. As the headbox user: the files it writes in
+# /var/lib/headbox stay its own. Best effort: never stops the remove or upgrade.
+if [ "$1" = "remove" ] || [ "$1" = "upgrade" ] || [ "$1" = "deconfigure" ]; then
+    if [ "$1" = "remove" ]; then
+        # the backend first: it could start a waiting source again after the restore (phase 10). Then
+        # the source units: one would read the restored file at its next restart and fail. A glob of
+        # template instances, which deb-systemd-invoke doesn't take
+        systemctl stop headbox.service 'headbox-source@*.service' >/dev/null 2>&1 || true
+    fi
+    if [ -f /usr/share/headbox/backend/main.py ] && getent passwd headbox >/dev/null; then
+        (
+            set -a
+            [ -r /etc/headbox/headbox.conf ] && . /etc/headbox/headbox.conf
+            set +a
+            runuser -u headbox -- env HEADBOX_STATE_DIR=/var/lib/headbox \
+                python3 /usr/share/headbox/backend/main.py --restore-base-capture
+        ) || echo "headbox: the base capture not restored in moOde's headbox.yml, see above"
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

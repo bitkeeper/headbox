@@ -1,0 +1,25 @@
+Source: headbox
+Section: sound
+Priority: optional
+Maintainer: bitkeeper <headbox@bitlab.nl>
+Build-Depends: debhelper-compat (= 13), dh-sequence-python3, dh-sequence-installsysusers, python3,
+               nodejs (>= 20.19),
+               python3-pytest, python3-aiohttp, python3-yaml
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: headbox
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends},
+         python3-camilladsp (>= 5.0.0), python3-aiohttp, python3-socketio, python3-yaml,
+         python3-jsonpath-ng, python3-anyio
+Recommends: sox, polkitd, mpc, alsa-utils
+Suggests: camilladsp (>= 5.0.0~), mweb
+Description: touch control surface for headphone listening with CamillaDSP
+ Headbox puts crossfeed, room simulation (BRIR), a 10-band parametric EQ
+ with AutoEq import, stereo width, balance and volume on one screen, and
+ stores favourite combinations as presets. It drives CamillaDSP 5.x over its
+ websocket and only touches the CamillaDSP config titled Headbox.
+ .
+ Includes a systemd service that serves the touch UI and socket.io on port
+ 9090, configured in /etc/headbox/headbox.conf.

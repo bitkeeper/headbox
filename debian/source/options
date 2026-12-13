@@ -1,0 +1,10 @@
+# Keep local files out of the native source tarball (the default list, e.g. .git, still applies).
+tar-ignore
+tar-ignore = node_modules
+tar-ignore = ui/dist
+tar-ignore = .venv
+tar-ignore = .env
+tar-ignore = __pycache__
+tar-ignore = data/state.yml
+tar-ignore = data/peq.yml
+tar-ignore = data/autoeq

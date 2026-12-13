@@ -1,0 +1,45 @@
+#!/bin/sh
+set -e
+
+# Copy the CamillaDSP config to the moOde configs folder, on install and on every upgrade: the
+# backend depends on the pipeline of this version. The output device (devices.playback.device and
+# .format, set by moOde's Apply) of the file it replaces is kept (DEBIAN_PACKAGE_PLAN.md, 10); a
+# copy with other local changes is kept as .dpkg-old. Owner and mode as moOde's own configs, so the
+# moOde CamillaDSP editor can save it.
+CONFIGS_DIR=/usr/share/camilladsp/configs
+SHIPPED=/usr/share/headbox/camilladsp/headbox.yml
+KEEP_PLAYBACK=/usr/share/headbox/system/headbox-keep-playback.py
+
+if [ "$1" = "configure" ] && [ -d "$CONFIGS_DIR" ]; then
+    target="$CONFIGS_DIR/headbox.yml"
+    new=$(mktemp)
+    status=0
+    python3 "$KEEP_PLAYBACK" "$SHIPPED" "$target" "$new" || status=$?
+    case "$status" in
+        0) ;;
+        3) changed=yes ;;
+        *)
+            # the script failed: the shipped file, as before 0.5.0
+            echo "headbox: the output device of $target not kept (exit $status), set it in moOde again"
+            cp "$SHIPPED" "$new"
+            changed=no
+            if [ -f "$target" ] && ! cmp -s "$SHIPPED" "$target"; then
+                changed=yes
+            fi
+            ;;
+    esac
+    if [ "${changed:-no}" = yes ] && [ -f "$target" ]; then
+        cp -p "$target" "$target.dpkg-old"
+        echo "headbox: $target had local changes, kept as $target.dpkg-old"
+    fi
+    owner=root
+    if getent passwd www-data >/dev/null; then
+        owner=www-data
+    fi
+    install -m 0666 -o "$owner" -g "$owner" "$new" "$target"
+    rm -f "$new"
+fi
+
+#DEBHELPER#
+
+exit 0

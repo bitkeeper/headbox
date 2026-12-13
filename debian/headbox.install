@@ -1,0 +1,13 @@
+backend/headbox/*.py            usr/share/headbox/backend
+ui/dist/*                       usr/share/headbox/ui
+config/headbox.yml              usr/share/headbox/camilladsp
+config/rooms.yml                etc/headbox
+config/crossfeed.yml            etc/headbox
+config/sources.yml              etc/headbox
+debian/headbox.conf             etc/headbox
+system/headbox-gadget.sh        usr/share/headbox/system
+system/headbox-source.sh        usr/share/headbox/system
+system/headbox-keep-playback.py usr/share/headbox/system
+system/headbox-gadget.service   usr/lib/systemd/system
+system/headbox-source@.service  usr/lib/systemd/system
+system/50-headbox.rules         usr/share/polkit-1/rules.d

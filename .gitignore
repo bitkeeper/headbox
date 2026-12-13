@@ -1,0 +1,30 @@
+# backend
+backend/.venv/
+backend/.env
+__pycache__/
+
+# runtime state
+data/state.yml
+data/peq.yml
+data/autoeq/
+
+# ui
+ui/node_modules/
+ui/dist/
+ui/.vite/
+ui/.env
+ui/*.local
+
+# debian package build output (dpkg-buildpackage)
+debian/files
+debian/*.substvars
+debian/*.debhelper
+debian/*.debhelper.log
+debian/*.postinst.debhelper
+debian/*.postrm.debhelper
+debian/*.prerm.debhelper
+debian/debhelper-build-stamp
+debian/.debhelper/
+debian/headbox/
+
+out

@@ -1,0 +1,14 @@
+// Headbox (docs/USB_OTG_PLAN.md): the headbox user, the backend service, may start and stop the
+// CamillaDSP units of the Alsa sources (headbox-source@<id>.service, phase 9), nothing else.
+// systemctl asks systemd over D-Bus, so the service keeps NoNewPrivileges=yes.
+// Installed as /usr/share/polkit-1/rules.d/50-headbox.rules (by hand for now: /etc/polkit-1/rules.d/).
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        subject.user == "headbox" &&
+        /^headbox-source@[A-Za-z0-9-]+\.service$/.test(action.lookup("unit"))) {
+        var verb = action.lookup("verb");
+        if (verb == "start" || verb == "stop") {
+            return polkit.Result.YES;
+        }
+    }
+});

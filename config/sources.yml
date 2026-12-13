@@ -1,0 +1,38 @@
+# Sources of the SOURCE view (USB_OTG_PLAN.md phases 9 and 10), in this order, at most 4 (more are ignored).
+# With one source the view shows no buttons. Restart headbox after a change.
+# id: letters, digits and -; stored as the selected source and the name of its unit
+#   (headbox-source@<id>.service). label: shown in the source view, default the id.
+# type: Stdin or Alsa, as CamillaDSP spells them.
+#   Stdin: the CamillaDSP config's own capture, on moOde alsa_cdsp's Stdin. Headbox keeps it and puts
+#     it back when the source is selected. At most one. Always available.
+#     mpd: optional, stop or pause: the source is MPD. Before an Alsa source takes the DAC, MPD is
+#       stopped or paused when it plays; when this source is selected again it plays again (pause
+#       resumes, stop restarts the track). Without mpd nothing is stopped, then the player must stop
+#       itself. Other players (AirPlay, Spotify Connect, ...) are not stopped.
+#   Alsa: a capture device of this computer; offered when CamillaDSP is local and
+#     headbox-source@.service is installed. Headbox swaps its capture into headbox.yml and starts its
+#     own CamillaDSP. While its ALSA card is missing (device off or unplugged) the source can still
+#     be selected: its LED is orange and it plays by itself when the card is there.
+#     device: the ALSA capture device, e.g. hw:UAC2Gadget (the USB gadget, also orange without a pc;
+#       its capture format comes from HEADBOX_USB_BITS in headbox.conf, not from capture).
+#       Use the card's name, not its number: numbers change when devices are plugged in another order
+#       (hw:CARD=<name>,DEV=0 or hw:<name>, the names in arecord -l, /proc/asound/cards).
+#     capture: optional, more capture keys for CamillaDSP, default format S32_LE, channels 2
+#     rate_control: optional, the device's ALSA control with the rate the sender chose, read at the
+#       start. When the sender changes the rate, CamillaDSP restarts at the new one (the gadget).
+#       Without it: samplerate.
+#     samplerate: optional, the fixed rate without rate_control, default 44100
+#     The clock of the sender and the DAC's drift apart: headbox looks up at the switch whether the
+#     device has a pitch control (the USB gadget) that CamillaDSP adjusts; without one CamillaDSP's
+#     Slip resampler follows the sender's clock. There is nothing to set.
+- id: moode
+  label: moOde
+  type: Stdin
+  mpd: pause
+- id: usb
+  label: USB
+  type: Alsa
+  device: hw:UAC2Gadget
+  # false: a pause or the next track at the same rate doesn't end CamillaDSP, the music starts at once
+  capture: {stop_on_inactive: false}
+  rate_control: Capture Rate
