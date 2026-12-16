@@ -1,3 +1,16 @@
+headbox (0.7.0) unstable; urgency=medium
+
+  * A graphic EQ mode (GEQ) in the EQ editor, a simpler way to edit the same
+    10 bands: ten sliders from 31 Hz to 16 kHz with only the gain to set,
+    four starting points (BASS, WARM, CLEAR, LOW VOL), ALL FLAT and an
+    automatic preamp. The GEQ button switches between the two modes.
+  * The mode is stored in the presets and the EQ profiles; existing ones
+    stay parametric and don't change. The profile list shows PEQ or GEQ.
+  * The buttons of the profiles box are in three rows, and the button that
+    closes the editor is called CLOSE instead of DONE.
+
+ -- bitkeeper <headbox@bitlab.nl>  Wed, 16 Dec 2026 21:13:43 +0100
+
 headbox (0.6.0) unstable; urgency=medium
 
   * A second layout of the main page, "meters": wide analog VU meters on
