@@ -244,7 +244,7 @@
 
 {#snippet done()}
   <div class="EqEditor-done">
-    done
+    close
     <button
       class="button-red"
       aria-label="close the eq editor"
