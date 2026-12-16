@@ -19,6 +19,8 @@ Prefix of all CamillaDSP parts: `PEQ`, like `XF` is the crossfeed and `BRR` the 
 4. **AutoEq import** (built, to test on the Pi) – search the AutoEq results and import the parametric EQ of a
    headphone as a new profile, downloaded when needed: 4a an import function and script, 4b the
    search in the editor; 4c upload a ParametricEQ file made in autoeq.app from a pc.
+5. **Graphic EQ mode** (built, to test on the Pi) – a simpler way to edit the same 10 bands: fixed frequencies and Q,
+   10 sliders and an automatic preamp. The mode is stored in the preset and the profile.
 
 ## Source: `config/ae_rtings_hd800s.yml`
 
@@ -758,6 +760,214 @@ Phase 4c (9 – 10 automated, test files in `backend/tests/autoeq/files/`):
    name without ` ParametricEQ` → the name without `.txt`.
 11. Ui on the pc: `browse` in the search bar, choose an autoeq.app export; the name bar opens on
    the pc only; a file of 20 kB is refused in the browser. On the Pi's touch screen no `browse`.
+
+## Phase 5: graphic EQ mode (GEQ)
+
+Some users are put off by a parametric EQ: frequency, Q and band types are a lot to understand for
+"a bit more bass". The GEQ mode is a second way to edit the same 10 bands: fixed frequencies and Q,
+10 sliders, only the gain to set. CamillaDSP doesn't change: the same filters `PEQ_1` … `PEQ_10`
+and `PEQ_Gain`, no change to `headbox.yml`.
+
+### Decisions
+
+- **GEQ replaces the PEQ**, it isn't a second layer on top of it: both use the same 10 bands, so a
+  GEQ has no headphone correction. A layer on top would need 10 more filters and a config upgrade.
+- **Sliders, with the response curve above them.** Also tried in an interactive preview: dragging
+  the band markers in the full size graph. The sliders are the form people know; the curve stays
+  for the visual feedback, smaller and lined up with the sliders.
+- **Frequency, Q and band on are hidden,** not disabled: greyed out controls still look complicated.
+- **The preamp is fully automatic** in GEQ mode, without a manual override.
+- **The mode is stored in the profile and in the preset.** A preset has its own copy of the bands
+  and may have no profile (CUSTOM), so it can't take the mode from its profile. Not derived from
+  the band values: a PEQ could have the GEQ values by accident.
+
+### Bands
+
+One octave apart, Q 1.41 (a bandwidth of one octave). The band types stay fixed, so the outer two
+are shelves. A shelf has half its gain at its frequency, so these are placed between the two
+outer sliders (45 Hz, 11.3 kHz): most of the gain is then reached at 31 Hz and 16 kHz.
+
+| Band | Slider | Type | Fc (Hz) | Q |
+|---|---|---|---|---|
+| 1 | 31 | Lowshelf | 45 | 0.70 |
+| 2 | 63 | Peaking | 63 | 1.41 |
+| 3 | 125 | Peaking | 125 | 1.41 |
+| 4 | 250 | Peaking | 250 | 1.41 |
+| 5 | 500 | Peaking | 500 | 1.41 |
+| 6 | 1k | Peaking | 1000 | 1.41 |
+| 7 | 2k | Peaking | 2000 | 1.41 |
+| 8 | 4k | Peaking | 4000 | 1.41 |
+| 9 | 8k | Peaking | 8000 | 1.41 |
+| 10 | 16k | Highshelf | 11300 | 0.70 |
+
+The gain stays ±12 dB, all bands are enabled. The backend enforces these values in GEQ mode, not
+only the ui.
+
+### Model
+
+- `peq_mode: 'peq' | 'geq'` in `HeadBoxPreset`, default `peq`: part of the preset, so a change
+  makes it dirty.
+- `mode` in `PeqProfile` and in `data/peq.yml`. Missing → `peq`, so existing files stay valid and
+  need no migration; an unknown mode → `peq` with a warning.
+- `mode: geq` with other frequencies or Q (edited by hand) → set to the GEQ values with a warning;
+  a band that is off → on with gain 0. The preamp is calculated again.
+
+```yaml
+- id: p4
+  name: Bass boost
+  source: ''
+  mode: geq
+  gain: -5.6
+  bands:
+  - {freq: 45, q: 0.7, gain: 5.0, enabled: true}
+  # ... 10 bands
+```
+
+- **Load** a profile: also sets the mode, so most users don't need the GEQ button.
+- **Store:** the profile gets the mode of the current EQ, also when it overwrites a profile of the
+  other mode.
+- **Changed** compares the values only, not the mode: after GEQ → PEQ nothing is marked until a
+  value changes.
+- **AutoEq** import and upload always give a `peq` profile, also while in GEQ mode. A file with
+  exactly the GEQ frequencies and Q can be switched to GEQ with the button and stored.
+
+### Switching
+
+| From → to | When | Result |
+|---|---|---|
+| GEQ → PEQ | always | at once, all values kept, the same sound |
+| PEQ → GEQ | frequencies and Q are the GEQ values | at once, gains kept; an off band gets gain 0 (the same sound) |
+| PEQ → GEQ | anything else | press again to confirm, then flat |
+
+- The second row makes an accidental switch to PEQ harmless: press again to go back.
+- **No volume jump** (decided): a switch to GEQ never makes the music louder. From a correction with
+  a preamp of -6.3 dB to flat (0 dB) would be up to 6 dB; the old preamp stays until a slider
+  moves (see "Automatic preamp"). A preamp that is too high for the bands is lowered at once.
+- A PEQ is never converted to a GEQ: the result would only be an approximation.
+- **Confirm** like store and delete, no popup: the first press arms the button and the status line
+  of the profile list says `geq starts flat, replaces HD 800 S · press again`, or when the EQ
+  differs from its profile (or has none) `geq starts flat, changes are lost · press again`. Loading,
+  store, delete, autoeq, a changed value, another preset or closing the editor cancels it.
+- After starting flat the preset refers to no profile (CUSTOM).
+
+### Automatic preamp
+
+- The preamp is minus the highest point of the total response, 0 dB when nothing is boosted,
+  rounded down to 0.1 dB (never less than needed).
+- From the total response, not the highest slider: neighbouring boosts add up.
+- The backend calculates it (it owns the state) and sends it in the same config update as the
+  bands. This needs the formulas of `ui/src/lib/peq.ts` in Python, at the same 44.1 kHz.
+- A lower preamp than needed (kept at the switch, or a boost turned down) goes up in steps of 0.5 dB
+  per config update (0.1 s) after a slider moves; down is always at once, so it never clips. Loading
+  a profile sets its automatic preamp directly, storing one stores the automatic value.
+- The preamp stops at -12 dB. With several large boosts next to each other more is needed; the
+  output box then shows `at its limit` in amber.
+- A `peq_gain` event in GEQ mode is ignored and answered with the current value.
+
+### Editor in GEQ mode
+
+The same boxes and positions as the PEQ editor:
+
+- **EQ box:** the response graph (1100 × 150 px) with the total, the curve of the last touched band
+  and the dashed profile curve; below it 10 sliders at the frequency positions of the graph, the
+  gain above and the frequency below each slider.
+  - Only the handle drags (for a finger 44 px high). A tap on it selects the band.
+  - A click or tap in the column (100 px) above the handle: 0.1 dB up, below it: 0.1 dB down. On
+    release; moving there does nothing. First built with the whole column as the drag area.
+  - Steps of 0.1 dB. The slider hangs at 0 dB: 0.4 dB of extra travel on both sides, after it the
+    gain goes on from 0, so no value is skipped. First built with steps of 0.5 dB: too coarse.
+  - Double tap or double click on the handle: 0 dB (not beside it: two quick steps).
+  - No value editor: built first on hold, it opened unexpectedly while a slider was held. Only if
+    0.1 dB turns out hard to set it comes back, in another way.
+  - A gain that differs from the profile is amber, with the mark.
+- **Bands box:** the size and place of the band box of the PEQ editor, with `all flat` (all sliders to
+  0 dB) at the bottom right, below `low vol`.
+  Above it four **starting points** (`GEQ_STARTERS` in `ui/src/lib/peq.ts`):
+
+  | Button | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | Preamp |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | `bass` | 5 | 4 | 2.5 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | -5.7 |
+  | `warm` | 2 | 2 | 2 | 1.5 | 0.5 | 0 | -0.5 | -1.5 | -2 | -2 | -2.9 |
+  | `clear` | -1 | -1 | -1.5 | -1 | 0 | 1 | 2 | 2.5 | 2 | 1 | -3.2 |
+  | `low vol` | 5 | 3.5 | 1.5 | 0 | -0.5 | 0 | 0 | 0.5 | 2 | 3.5 | -5.1 |
+
+  - The values are a first proposal, to tune by ear.
+  - One tap sets all sliders. The led is lit while the sliders are exactly at it; tap it again: the
+    gains from before it (kept in this ui only; unknown, e.g. after a reload: flat). From one to another
+    keeps those gains, to compare.
+  - Buttons, not profiles in `peq.yml`: everybody gets them and they can't be deleted.
+- **Output box:** the size and place of the PEQ editor, with the preamp as a display
+  (`preamp · auto`) and the EQ `on` at the same place. First built over the width of both boxes: too
+  empty.
+- **Title and list:** the profile list shows a PEQ or GEQ tag per profile.
+
+**Profiles box,** in both editors: three rows of buttons, so nothing moves when the mode changes.
+The profile list keeps its width.
+
+```
+store    delete
+autoeq   geq
+         close
+```
+
+- `close` stays where it is, the rows are about 69 px apart: `store` and `delete` move up about
+  14 px, `autoeq` to the middle row. This replaces the two by two layout of phase 4b.
+- `geq` has an led like the others: lit in GEQ mode. If testers take it for an action instead of a
+  mode, the button becomes grey while on, like a selected band.
+
+### Events
+
+| Event | Direction | Content |
+|---|---|---|
+| `peq_mode` | both | `peq` or `geq`; the ui asks, the backend decides and answers with the mode |
+| `peq_mode_confirm` | backend → ui | true while waiting for the second press, to all clients like `peq_profile_store` |
+| `peq_profiles` | backend → ui | per profile also `mode` |
+
+`peq_bands` and `peq_gain` don't change. `peq_bands` in GEQ mode: the gains are used, the
+frequencies and Q are set to the GEQ values.
+
+### Backend (`backend/headbox`)
+
+- `peq.py`: `GEQ_BANDS`, `geq_bands()`, `is_geq(bands)`, `to_geq(bands)`, the response formulas and
+  `auto_preamp(bands)`; `mode` in `PeqProfile`, its parsing, `create`, `store_into`, the yaml and
+  `profiles_info`; `peq_mode` in `sanitize_preset_peq`.
+- `configuration.py`: `peq_mode` in `HeadBoxPreset`, `peq_mode_confirm` in `HeadBoxConfig` (not
+  kept over a restart).
+- `eventhandlers.py`: `peq_mode` with the switching rules; the mode in `_load_peq_profile` and
+  `_store_peq_profile`; the preamp in `peq_bands` and `_step_preamp`; other PEQ actions cancel the confirm.
+
+### UI (`ui`)
+
+- `state.svelte.ts`, `emit.ts`: `peq_mode`, `peq_mode_confirm`, `setPeqMode`.
+- `EqSliders.svelte` (new): the 10 sliders.
+- `EqGraph.svelte`: `markers={false}`, without the dots and frequency labels, for the lower height.
+- `EqEditor.svelte`: the left and top right boxes per mode, the three button rows.
+- `EqProfileList.svelte`: the tag and the confirm text.
+
+### Test
+
+Automated (`pytest`):
+
+1. A `peq.yml` without `mode` → all `peq`, the values unchanged; `mode: geq` with a wrong
+   frequency → corrected with a warning; an unknown mode → `peq`.
+2. `auto_preamp`: flat or only cuts → 0; one boost → at least that gain; two neighbouring boosts →
+   more than the highest; all at +12 dB → -12.
+3. Switching: each row of the table; confirm, then another action → not switched.
+4. `peq_bands` with other frequencies in GEQ mode → the GEQ values; `peq_gain` is ignored.
+5. Load and store set the mode of the preset and the profile.
+
+Also checked on the built ui in headless Chromium with the real handlers and a fake CamillaDSP: the
+confirm, tap, drag and double tap by touch and mouse, the preamp, store, GEQ → PEQ → GEQ.
+
+`vitest`: the Python and TypeScript response give the same values for a few fixed bands.
+
+Manual, on the Pi:
+
+6. Sliders by touch: a tap on the handle changes nothing, 0 dB is easy to find, neighbours aren't touched.
+7. GEQ → PEQ → GEQ: no audible change, no confirm. HD 800 S → GEQ: confirm, then flat.
+8. A slider moved fast with music: no clicks, no clipping.
+9. Presets of both modes: switching between them shows the right editor and sound.
+10. Let a few people who avoid the PEQ try it.
 
 ## Open points
 

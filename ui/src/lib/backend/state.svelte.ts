@@ -5,7 +5,7 @@
  * Every key is also a socket.io event name: the backend emits `key` with the
  * new value, and the UI emits `key` to request a change (see emit.ts).
  */
-import type { AutoEqResult, PeqBand, PeqProfile, PeqProfileInfo, PeqType } from '../peq';
+import type { AutoEqResult, PeqBand, PeqMode, PeqProfile, PeqProfileInfo, PeqType } from '../peq';
 
 export type HeadboxState = {
   // preset
@@ -23,6 +23,8 @@ export type HeadboxState = {
   room_enabled: boolean;
   room_selection: number;
   peq_enabled: boolean;
+  /** parametric or graphic EQ. Sent: the mode asked for, the backend may wait for a second press first */
+  peq_mode: PeqMode;
   /** the 10 bands, empty until the backend pushes them */
   peq_bands: PeqBand[];
   /** preamp in dB */
@@ -42,6 +44,8 @@ export type HeadboxState = {
   /** armed: the next peq_profile stores into / deletes that profile */
   peq_profile_store: boolean;
   peq_profile_delete: boolean;
+  /** waiting for the second press of geq: it starts flat, the current bands are lost (backend -> ui only) */
+  peq_mode_confirm: boolean;
   balance_level: number;
   balance_enabled: boolean;
   /** layout of the main page (docs/LAYOUT_TOGGLE_PLAN.md), switched by a tap on the version label */
@@ -69,6 +73,7 @@ const defaults: HeadboxState = {
   room_enabled: false,
   room_selection: 0,
   peq_enabled: false,
+  peq_mode: 'peq',
   peq_bands: [],
   peq_gain: 0,
   peq_profile: null,
@@ -80,6 +85,7 @@ const defaults: HeadboxState = {
   preset_store: false,
   peq_profile_store: false,
   peq_profile_delete: false,
+  peq_mode_confirm: false,
   balance_level: 0,
   balance_enabled: false,
   ui_layout: 'classic',

@@ -6,10 +6,11 @@
     numbered dot per band at (frequency, gain); tapping a dot selects the band
   - optional `reference` (eq editor, the profile when the values differ): its total response as a
     faint dashed line behind the white one
+  - without `markers` (the graphic eq, above its sliders): no dots and no frequency labels, a low graph
   - compact (eq view): only the total response
 -->
 <script lang="ts">
-  import { bandResponse, logFrequencies, totalResponse, FREQ_MIN, FREQ_MAX, type PeqBand, type PeqType } from '../lib/peq';
+  import { bandResponse, freqToX, logFrequencies, totalResponse, FREQ_MIN, FREQ_MAX, GRAPH_PAD, type PeqBand, type PeqType } from '../lib/peq';
 
   let {
     types,
@@ -18,6 +19,7 @@
     width,
     height,
     compact = false,
+    markers = true,
     flatWhenOff = false,
     selected = null,
     reference = null,
@@ -32,6 +34,8 @@
     width: number;
     height: number;
     compact?: boolean;
+    /** the numbered dots and the frequency labels */
+    markers?: boolean;
     selected?: number | null;
     /** bands to compare with, drawn behind the response */
     reference?: PeqBand[] | null;
@@ -39,12 +43,12 @@
   } = $props();
 
   // plot area and level range
-  const pad = $derived(compact ? { left: 6, right: 6, top: 6, bottom: 6 } : { left: 44, right: 16, top: 12, bottom: 28 });
+  const pad = $derived(compact ? { left: 6, right: 6, top: 6, bottom: 6 } : { ...GRAPH_PAD, ...(markers ? { top: 12, bottom: 28 } : { top: 8, bottom: 8 }) });
   const range = $derived(compact ? 12 : 15);
   const plotW = $derived(width - pad.left - pad.right);
   const plotH = $derived(height - pad.top - pad.bottom);
 
-  const fx = (f: number) => pad.left + (Math.log(f / FREQ_MIN) / Math.log(FREQ_MAX / FREQ_MIN)) * plotW;
+  const fx = (f: number) => freqToX(f, pad.left, plotW);
   const dy = (db: number) => pad.top + plotH / 2 - (Math.max(-range, Math.min(range, db)) * plotH) / 2 / range;
 
   const freqs = $derived(logFrequencies(compact ? 120 : 300));
@@ -120,6 +124,7 @@
     {#each dbLabels as db (db)}
       <div class="EqGraph-label EqGraph-db" style="top: {dy(db)}px">{db > 0 ? `+${db}` : db}</div>
     {/each}
+    {#if markers}
     {#each freqLabels as f (f)}
       <div class="EqGraph-label EqGraph-freq" style="left: {fx(f)}px; top: {height - 22}px">
         {f >= 1000 ? `${f / 1000}k` : f}
@@ -135,6 +140,7 @@
         onclick={() => onselect?.(index)}>{index + 1}</button
       >
     {/each}
+    {/if}
   {/if}
 </div>
 

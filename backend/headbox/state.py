@@ -60,6 +60,7 @@ def load_state(state_file: str) -> tuple[HeadBoxConfig, HeadBoxPreset, list[Head
     config.preset_store = False
     config.peq_profile_store = False
     config.peq_profile_delete = False
+    config.peq_mode_confirm = False
     if (isinstance(config.preset_selection, bool) or not isinstance(config.preset_selection, int)
             or not 0 <= config.preset_selection < MAX_PRESETS):
         config.preset_selection = None

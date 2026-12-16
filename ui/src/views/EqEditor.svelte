@@ -8,6 +8,8 @@
   Band values and preamp are preset settings: a change makes the preset dirty, store keeps it.
   A profile is loaded into them and stored from them; amber marks show what differs from the
   profile the preset is based on (only here, not in the main row).
+  Graphic EQ (phase 5, peq_mode 'geq', the geq button): the same bands with a fixed frequency and Q,
+  a slider per band below a lower graph and an automatic preamp.
 -->
 <script lang="ts">
   import Box from '../components/Box.svelte';
@@ -17,6 +19,7 @@
   import EqGraph from '../components/EqGraph.svelte';
   import EqKnobS10 from '../components/EqKnobS10.svelte';
   import EqValueEntry, { type ValueEntry } from '../components/EqValueEntry.svelte';
+  import EqSliders from '../components/EqSliders.svelte';
   import EqProfileList from '../components/EqProfileList.svelte';
   import { autoEq, hb, peq } from '../lib/backend/state.svelte';
   import {
@@ -28,16 +31,20 @@
     setPeqBands,
     setPeqEnable,
     setPeqGain,
+    setPeqMode,
     setPeqProfile,
     setPeqProfileDelete,
     setPeqProfileStore,
   } from '../lib/backend/emit';
   import {
+    activeStarter,
     checkProfileName,
     AUTOEQ_MAX_UPLOAD,
     AUTOEQ_MIN_QUERY,
     formatFreq,
     formatQ,
+    GEQ_STARTERS,
+    neededPreamp,
     profileDiff,
     typeShort,
     NAME_MAX_LENGTH,
@@ -61,7 +68,26 @@
   const ready = $derived(types !== null && bands.length === types.length);
   const band = $derived(bands[selected]);
   const type = $derived(types?.[selected] ?? 'Peaking');
-  const diff = $derived(profileDiff(bands, hb.peq_gain, profile));
+  const diff = $derived(profileDiff(bands, hb.peq_gain, profile, hb.peq_mode));
+  const geq = $derived(hb.peq_mode === 'geq');
+  /** graphic eq: what its preamp has to be, the backend sets it */
+  const needed = $derived(geq && types && ready ? neededPreamp(types, bands) : 0);
+  const preampNote = $derived(
+    needed < PREAMP_MIN
+      ? 'at its limit'
+      : // still the preamp of before the switch to the graphic eq, or on its way up
+        hb.peq_gain < needed
+        ? 'until a slider moves'
+        : 'follows the sliders',
+  );
+  /** geq is pressed once: what the second press does */
+  const confirm = $derived(
+    !hb.peq_mode_confirm
+      ? null
+      : diff.any || !profile
+        ? 'geq starts flat, changes are lost'
+        : `geq starts flat, replaces ${profile.name}`,
+  );
   // autoeq search (phase 4): the list shows the results while searching
   let searching = $state(false);
   let typed = $state('');
@@ -87,6 +113,7 @@
     // one mode at a time
     if (hb.peq_profile_store) setPeqProfileStore(false);
     if (hb.peq_profile_delete) setPeqProfileDelete(false);
+    cancelConfirm();
     autoEq.message = null;
     searching = true;
     // the last search of this ui, its results are still there
@@ -176,6 +203,42 @@
     setPeqBands(next);
   }
 
+  /** graphic eq: all sliders at once */
+  function setGains(gains: number[]) {
+    setPeqBands($state.snapshot(hb.peq_bands).map((b, index) => ({ ...b, gain: gains[index] })));
+  }
+
+  const allFlat = () => setGains(hb.peq_bands.map(() => 0));
+
+  /** graphic eq: the starting point the sliders are at, and the gains from before it was chosen */
+  const starter = $derived(geq ? activeStarter(bands) : null);
+  let before: number[] | null = null;
+  $effect(() => {
+    // a slider moved, or other values were loaded
+    if (starter === null) before = null;
+  });
+
+  /** a starting point; the one that is on: back to the gains from before it. From one to another
+      keeps those, so they can be compared */
+  function toggleStarter(name: string, gains: number[]) {
+    if (starter === name) {
+      setGains(before ?? hb.peq_bands.map(() => 0));
+      return;
+    }
+    if (starter === null) before = hb.peq_bands.map((b) => b.gain);
+    setGains(gains);
+  }
+
+  /** the geq button. The backend switches, or first waits for a second press (peq_mode_confirm) */
+  function toggleMode() {
+    endSearch();
+    setPeqMode(geq ? 'peq' : 'geq');
+  }
+
+  function cancelConfirm() {
+    if (hb.peq_mode_confirm) setPeqMode('peq');
+  }
+
   /** back to the value of the profile */
   function resetBand() {
     if (profile) updateBand(selected, { ...profile.bands[selected] });
@@ -242,14 +305,22 @@
   }
 </script>
 
+{#snippet changedMark()}
+  {#if diff.any}
+    <!-- in the title bar, right: the values differ from the profile -->
+    <div class="EqEditor-changed"><span class="mark-amber on"></span>changed</div>
+  {/if}
+{/snippet}
+
 {#snippet done()}
   <div class="EqEditor-done">
-    done
+    close
     <button
       class="button-red"
       aria-label="close the eq editor"
       onclick={() => {
         autoEq.message = null;
+        cancelConfirm();
         peq.editorOpen = false;
       }}
     ></button>
@@ -260,8 +331,34 @@
   <!-- same position as the main row: 20 px red above and below the boxes -->
   <Container style="padding: 10px 5px 5px 5px; justify-content: center">
     {#if ready && types && band}
+      {#if geq}
       <div class="EqEditor-graphbox">
-        <Box title="eq · {profile ? `${profile.name} · ${profile.source}` : 'custom'}" style="width: 1130px">
+        <Box title="geq · {profile ? profile.name : 'custom'}" style="width: 1130px">
+          <div style="padding-top: 14px"></div>
+          <EqGraph
+            {types}
+            {bands}
+            enabled={hb.peq_enabled}
+            {selected}
+            reference={diff.any && profile ? profile.bands : null}
+            width={1100}
+            height={150}
+            markers={false}
+          />
+          <EqSliders
+            {bands}
+            {selected}
+            changed={diff.bands}
+            width={1100}
+            onselect={(index) => (selected = index)}
+            onchange={(index, gain) => updateBand(index, { gain })}
+          />
+        </Box>
+        {@render changedMark()}
+      </div>
+      {:else}
+      <div class="EqEditor-graphbox">
+        <Box title="eq · {profile ? [profile.name, profile.source].filter(Boolean).join(' · ') : 'custom'}" style="width: 1130px">
           <div style="padding-top: 14px"></div>
           <EqGraph
             {types}
@@ -274,10 +371,7 @@
             onselect={(index) => (selected = index)}
           />
         </Box>
-        {#if diff.any}
-          <!-- in the title bar, right: the values differ from the profile -->
-          <div class="EqEditor-changed"><span class="mark-amber on"></span>changed</div>
-        {/if}
+        {@render changedMark()}
         <!-- on the box: the buttons as far from the bottom as the buttons of the band and output box -->
         <div class="EqEditor-bands">
           {#each bands as b, index (index)}
@@ -295,9 +389,46 @@
           {/each}
         </div>
       </div>
+      {/if}
 
       <!-- right side: band and output half height (like mode and balance), below them the eq box -->
       <div class="EqEditor-right">
+        {#if geq}
+        <!-- the boxes of the parametric eq, the band box with the starting points and all flat -->
+        <div class="hbox" style="gap: 20px">
+          <Box title="bands" style="width: 500px; height: 245px; margin: 0">
+            <div class="EqEditor-starters">
+              {#each GEQ_STARTERS as { name, gains } (name)}
+                <div class="EqEditor-action">
+                  <Led title={name} value={starter === name} ledRight style="padding: 0" />
+                  <button
+                    class="button-black"
+                    aria-label="start with {name}"
+                    aria-pressed={starter === name}
+                    onclick={() => toggleStarter(name, gains)}
+                  ></button>
+                </div>
+              {/each}
+            </div>
+            <div class="EqEditor-bottom">
+              <div class="EqEditor-action EqEditor-flat">
+                all flat
+                <button class="button-black" aria-label="set all bands to 0 dB" onclick={allFlat}></button>
+              </div>
+            </div>
+          </Box>
+          <Box title="output" style="height: 245px; margin: 0">
+            <div class="EqEditor-preamp">
+              <div>preamp · auto</div>
+              <div class="EqEditor-display">{hb.peq_gain.toFixed(1)} dB</div>
+              <div class="EqEditor-note" class:limit={needed < PREAMP_MIN}>{preampNote}</div>
+            </div>
+            <div class="EqEditor-bottom">
+              <LedSwitch title="on" active={hb.peq_enabled} onclick={() => setPeqEnable(!hb.peq_enabled)} />
+            </div>
+          </Box>
+        </div>
+        {:else}
         <div class="hbox" style="gap: 20px">
       <Box title="band {selected + 1} · {type}" style="width: 500px; height: 245px; margin: 0">
         <div class="EqEditor-knobs">
@@ -372,6 +503,7 @@
         </div>
       </Box>
         </div>
+        {/if}
 
         <!-- the width of band and output: the profile list, store and delete; done at the bottom
              right (on the box, same height as the bottom buttons of the main row) -->
@@ -394,6 +526,7 @@
               current={hb.peq_profile}
               changed={diff.any}
               {mode}
+              {confirm}
               autoeq={{ ...autoEq, typed }}
               onpick={(id) => {
                 autoEq.message = null;
@@ -403,38 +536,45 @@
               onimport={importResult}
               onrefresh={refreshList}
             />
-            <!-- label and led above the button, like done -->
-            <div class="EqEditor-profileactions">
-              <div class="EqEditor-action">
-                <Led title="store" value={hb.peq_profile_store} ledRight style="padding: 0" />
-                <button
-                  class="button-red"
-                  aria-label="store the eq in a profile"
-                  onclick={() => {
-                    endSearch();
-                    setPeqProfileStore(!hb.peq_profile_store);
-                  }}
-                ></button>
-              </div>
-              <div class="EqEditor-action">
-                <Led title="delete" value={hb.peq_profile_delete} ledRight style="padding: 0" />
-                <button
-                  class="button-black"
-                  aria-label="delete a profile"
-                  onclick={() => {
-                    endSearch();
-                    setPeqProfileDelete(!hb.peq_profile_delete);
-                  }}
-                ></button>
-              </div>
+          </div>
+          <!-- label and led above the button, two by two, close alone on the last row; the same in
+               both modes, so nothing moves when the mode changes -->
+          <div class="EqEditor-actions">
+            <div class="EqEditor-action">
+              <Led title="store" value={hb.peq_profile_store} ledRight style="padding: 0" />
+              <button
+                class="button-red"
+                aria-label="store the eq in a profile"
+                onclick={() => {
+                  endSearch();
+                  setPeqProfileStore(!hb.peq_profile_store);
+                }}
+              ></button>
             </div>
+            <div class="EqEditor-action">
+              <Led title="delete" value={hb.peq_profile_delete} ledRight style="padding: 0" />
+              <button
+                class="button-black"
+                aria-label="delete a profile"
+                onclick={() => {
+                  endSearch();
+                  setPeqProfileDelete(!hb.peq_profile_delete);
+                }}
+              ></button>
+            </div>
+            <!-- led lit while searching -->
+            <div class="EqEditor-action">
+              <Led title="autoeq" value={searching} ledRight style="padding: 0" />
+              <button class="button-black" aria-label="search and import from autoeq" onclick={toggleSearch}></button>
+            </div>
+            <!-- led lit in the graphic eq -->
+            <div class="EqEditor-action">
+              <Led title="geq" value={geq} ledRight style="padding: 0" />
+              <button class="button-black" aria-label="graphic eq" aria-pressed={geq} onclick={toggleMode}></button>
+            </div>
+            <div></div>
+            {@render done()}
           </div>
-          <!-- autoeq below store, on one row with done: led lit while searching -->
-          <div class="EqEditor-action EqEditor-autoeq">
-            <Led title="autoeq" value={searching} ledRight style="padding: 0" />
-            <button class="button-black" aria-label="search and import from autoeq" onclick={toggleSearch}></button>
-          </div>
-          {@render done()}
         </div>
       </div>
     {:else}
@@ -442,7 +582,7 @@
         <Box title="eq" style="width: 500px">
           <div style="padding-top: 40px">no eq data from the headbox</div>
         </Box>
-        {@render done()}
+        <div class="EqEditor-nodata">{@render done()}</div>
       </div>
     {/if}
   </Container>
@@ -587,6 +727,20 @@
     gap: 8px;
   }
 
+  .EqEditor-starters {
+    display: grid;
+    grid-template-columns: repeat(4, 90px);
+    gap: 20px;
+    margin: 46px auto 0 39px;
+    white-space: nowrap;
+  }
+
+  /* below the last starting point: 39 + 3 * (90 + 20) px, the label above it like theirs */
+  .EqEditor-flat {
+    width: 90px;
+    margin: 0 auto 0 369px;
+  }
+
   /* no profile to go back to */
   .EqEditor-reset.disabled {
     opacity: 0.45;
@@ -600,11 +754,11 @@
   .EqEditor-profiles {
     position: absolute;
     left: 20px;
-    right: 34px;
+    /* the two columns of buttons, 34 px from the right, and 24 px between */
+    right: 258px;
     top: 32px;
     bottom: 20px;
     display: flex;
-    gap: 24px;
   }
 
   .EqEditor-profiles :global(.EqProfileList) {
@@ -612,13 +766,14 @@
     min-width: 0;
   }
 
-  /* store and delete on one row at the top right, done below them (right aligned with delete) */
-  .EqEditor-profileactions {
-    flex: none;
-    align-self: flex-start;
-    padding-top: 10px;
-    display: flex;
-    gap: 20px;
+  /* three rows of two buttons, the last one 15 px above the bottom like the other boxes */
+  .EqEditor-actions {
+    position: absolute;
+    right: 34px;
+    bottom: 15px;
+    display: grid;
+    grid-template-columns: 90px 90px;
+    gap: 6px 20px;
     color: white;
     font-size: small;
     font-weight: bold;
@@ -636,22 +791,44 @@
     position: relative;
   }
 
-  /* done: red like store, at the bottom right of the eq box */
-  /* under store (right of delete: 34 + 90 + 20 px), the button at the height of done */
-  .EqEditor-autoeq {
-    position: absolute;
-    right: 144px;
-    bottom: 15px;
-    color: white;
-    font-size: small;
-    font-weight: bold;
-    text-transform: uppercase;
-  }
-
-  .EqEditor-done {
+  .EqEditor-nodata {
     position: absolute;
     right: 34px;
     bottom: 15px;
+  }
+
+  /* graphic eq: the automatic preamp as a display, not a knob */
+  .EqEditor-preamp {
+    padding-top: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .EqEditor-display {
+    width: 150px;
+    height: 58px;
+    line-height: 58px;
+    border-radius: 6px;
+    background: #0a0c0e;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+    color: #e6d7d7;
+    font-size: 26px;
+    text-transform: none;
+  }
+
+  .EqEditor-note {
+    font-size: 11px;
+    color: #bdc9d7;
+  }
+
+  .EqEditor-note.limit {
+    color: #ffc46b;
+  }
+
+  /* close: red like store, in the last row of the buttons */
+  .EqEditor-done {
     color: white;
     font-size: small;
     font-weight: bold;

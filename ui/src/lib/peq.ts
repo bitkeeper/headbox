@@ -16,11 +16,20 @@ export type PeqBand = {
 /** CamillaDSP biquad type, fixed per band */
 export type PeqType = 'Lowshelf' | 'Peaking' | 'Highshelf';
 
+/** how the bands are edited: parametric, or as a graphic EQ with only the gains to set (phase 5) */
+export type PeqMode = 'peq' | 'geq';
+
+/** the sliders of the graphic EQ; the frequencies of the bands are the same (GEQ_BANDS of the backend),
+    except the shelves at the ends: those are placed so they reach most of their gain here */
+export const GEQ_LABELS = ['31', '63', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+export const GEQ_FREQS = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+
 /** a profile in the list (event 'peq_profiles'), without its values */
 export type PeqProfileInfo = {
   id: string;
   name: string;
   source: string;
+  mode: PeqMode;
 };
 
 /** read-only info from the backend (event 'peq_profiles'): the band types and the profiles */
@@ -144,6 +153,50 @@ export function totalResponse(types: PeqType[], bands: PeqBand[], freqs: number[
   return total;
 }
 
+/** the preamp that keeps the total response at or below 0 dB, rounded down to 0.1 dB, without the limit
+    of PREAMP_MIN; the backend sets it for the graphic EQ (auto_preamp), here to show what it will be */
+export function neededPreamp(types: PeqType[], bands: PeqBand[]): number {
+  const peak = Math.max(0, ...totalResponse(types, bands, logFrequencies(240)));
+  const steps = Math.ceil((peak - 0.01) * 10);
+  return steps > 0 ? -steps / 10 : 0;
+}
+
+/** starting points of the graphic EQ, a button each: the gains of the 10 sliders */
+export const GEQ_STARTERS: { name: string; gains: number[] }[] = [
+  { name: 'bass', gains: [5, 4, 2.5, 1, 0, 0, 0, 0, 0, 0] },
+  { name: 'warm', gains: [2, 2, 2, 1.5, 0.5, 0, -0.5, -1.5, -2, -2] },
+  { name: 'clear', gains: [-1, -1, -1.5, -1, 0, 1, 2, 2.5, 2, 1] },
+  // the ear hears less bass and treble at a low volume
+  { name: 'low vol', gains: [5, 3.5, 1.5, 0, -0.5, 0, 0, 0.5, 2, 3.5] },
+];
+
+/** the name of the starting point the sliders are at, null: none */
+export function activeStarter(bands: PeqBand[]): string | null {
+  const same = (gains: number[]) => gains.length === bands.length && gains.every((gain, i) => Math.abs(gain - bands[i].gain) < 0.05);
+  return GEQ_STARTERS.find((starter) => same(starter.gains))?.name ?? null;
+}
+
+/** extra travel in dB at 0 while a slider of the graphic EQ is dragged */
+export const SLIDER_DETENT = 0.4;
+
+/** gain of a slider that started at `start` and is dragged by `moved` dB, in steps of 0.1 dB. It hangs at
+    0 for SLIDER_DETENT on both sides and goes on from 0 after it, so no value is skipped */
+export function sliderGain(start: number, moved: number): number {
+  const position = start + Math.sign(start) * SLIDER_DETENT + moved;
+  if (Math.abs(position) <= SLIDER_DETENT) return 0;
+  const gain = Math.round((position - Math.sign(position) * SLIDER_DETENT) * 10) / 10;
+  // + 0: no -0
+  return Math.max(GAIN_MIN, Math.min(GAIN_MAX, gain)) + 0;
+}
+
+/** plot area of the eq graph at full size; the sliders of the graphic EQ are lined up with it */
+export const GRAPH_PAD = { left: 44, right: 16 };
+
+/** horizontal position of a frequency in a plot of `width`, logarithmic */
+export function freqToX(freq: number, left: number, width: number): number {
+  return left + (Math.log(freq / FREQ_MIN) / Math.log(FREQ_MAX / FREQ_MIN)) * width;
+}
+
 // display formats, same resolution as the backend stores (freq 1 Hz, q 0.01, gain 0.1 dB)
 
 /** whole Hz below 10 kHz (like AutoEq and the backend: 2021), from 10 kHz in kHz (12.3k) */
@@ -161,8 +214,9 @@ export type PeqDiff = { bands: boolean[]; gain: boolean; any: boolean };
 
 const round = (value: number, decimals: number) => Math.round(value * Math.pow(10, decimals));
 
-/** compared after the rounding of the backend (freq 1 Hz, q 0.01, gain 0.1 dB): turned back is equal */
-export function profileDiff(bands: PeqBand[], gain: number, profile: PeqProfile | null): PeqDiff {
+/** compared after the rounding of the backend (freq 1 Hz, q 0.01, gain 0.1 dB): turned back is equal.
+    The preamp of the graphic EQ follows from the bands, so it isn't a difference of its own */
+export function profileDiff(bands: PeqBand[], gain: number, profile: PeqProfile | null, mode: PeqMode = 'peq'): PeqDiff {
   if (!profile) return { bands: bands.map(() => false), gain: false, any: false };
   const diff = bands.map((band, idx) => {
     const ref = profile.bands[idx];
@@ -174,7 +228,7 @@ export function profileDiff(bands: PeqBand[], gain: number, profile: PeqProfile 
       band.enabled !== ref.enabled
     );
   });
-  const gainDiff = round(gain, 1) !== round(profile.gain, 1);
+  const gainDiff = mode === 'peq' && round(gain, 1) !== round(profile.gain, 1);
   return { bands: diff, gain: gainDiff, any: gainDiff || diff.some((d) => d) };
 }
 

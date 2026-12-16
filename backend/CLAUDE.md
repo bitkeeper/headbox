@@ -20,7 +20,7 @@ The modules import each other script style (`from eventhandlers import ...`, not
 `tests/conftest.py` and the tools put `headbox/` on the path the same way.
 
 Tests: `tests/test_autoeq.py`, with the test data in `tests/autoeq/` (a few AutoEq files), no clone
-and no internet needed, `tests/test_configuration.py` (the checks of the values from the UI and the
+and no internet needed, `tests/test_peq.py` (the graphic EQ bands, preamp and mode), `tests/test_configuration.py` (the checks of the values from the UI and the
 state file), `tests/test_state.py` (loading `state.yml` and `peq.yml`, the delayed store),
 `tests/test_eventhandlers.py` (the handlers with a fake socket.io and a fake CamillaDSP),
 `tests/test_sourcemanager.py` (switching, the fallback and a waiting source, with a fake `Switcher`),
@@ -161,6 +161,10 @@ folder.
   values; `peq_profile` is only the id of the profile they are based on. The `peq_profile` event
   loads that profile, or stores into / deletes it when `peq_profile_store` / `peq_profile_delete`
   is armed (like `preset_store`).
+- Graphic EQ (`peq_mode` `'geq'`, in the preset and the profile; `docs/design/PEQ_PLAN.md` phase 5): the same bands with
+  the frequencies and Q of `GEQ_BANDS`, forced on every `peq_bands` event, and an automatic preamp (`auto_preamp`,
+  the same formulas as `ui/src/lib/peq.ts`: change both, the tests compare them). `peq_mode_confirm` waits for the
+  second press that starts it flat. The preamp goes down at once and up in steps (`_step_preamp`), never up at a switch.
 - AutoEq import (`peq_autoeq_*` events, answered only to the client that sent them): the list of
   recommended results is downloaded at the first search into `data/autoeq/README.md` and each
   search reads that file line by line (nothing kept in memory). `HEADBOX_AUTOEQ_URL` is the

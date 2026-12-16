@@ -24,7 +24,7 @@
   <div class="Eq-text">
     <div style="font-size: 14px">{ready ? (peq.ref?.name ?? 'custom') : ''}</div>
     <div class="Eq-sub">
-      {#if ready}{peq.ref?.source ? `${peq.ref.source} · ` : ''}{hb.peq_bands.length} bands{/if}
+      {#if ready}{peq.ref?.source ? `${peq.ref.source} · ` : ''}{hb.peq_mode === 'geq' ? 'graphic' : `${hb.peq_bands.length} bands`}{/if}
     </div>
     <div class="Eq-sub">preamp {hb.peq_gain.toFixed(1)} dB</div>
   </div>

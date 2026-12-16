@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass, field, fields, MISSING
 from typing import Any
 
-from peq import PeqBand, default_bands, DEFAULT_PREAMP, DEFAULT_PROFILE_ID
+from peq import PeqBand, default_bands, DEFAULT_PREAMP, DEFAULT_PROFILE_ID, MODE_PEQ
 from values import is_number, clamp
 
 # ranges of the levels in dB, the same as the knobs in ui/src/views: values from the ui and the state file are
@@ -36,6 +36,8 @@ class HeadBoxPreset:
     room_enabled: bool = False
     room_selection: int = 0
     peq_enabled: bool = False
+    # 'peq' or 'geq': how the bands are edited (docs/design/PEQ_PLAN.md phase 5)
+    peq_mode: str = MODE_PEQ
     peq_bands: list[PeqBand] = field(default_factory=default_bands)
     peq_gain: float = DEFAULT_PREAMP
     # the profile the band values are based on (to compare with), None: no profile
@@ -52,6 +54,8 @@ class HeadBoxConfig:
     # armed: the next peq_profile event stores into / deletes that profile
     peq_profile_store: bool = False
     peq_profile_delete: bool = False
+    # armed: the next peq_mode 'geq' starts the graphic EQ flat, the current bands are lost
+    peq_mode_confirm: bool = False
     balance_level: float = 0.0
     balance_enabled: bool = False
     # the layout of the ui's main page, one of UI_LAYOUTS; no audio
