@@ -48,7 +48,7 @@ From left to right on the main screen:
 - **Room**: hear your headphones as speakers in a real room. Choose one of five rooms.
 - **EQ**: a 10-band parametric EQ (low shelf, 8 peaking bands, high shelf) with a preamp.  Each band's frequency, Q and
   gain can be changed in the EQ editor, with a live frequency response graph. Single bands can
-  be switched off or reset to the profile.
+  be switched off or reset to the profile. Or use it as a simple graphic EQ with ten sliders.
 
 **Control**
 - **Status**: an LED shows whether CamillaDSP is offline, running another configuration, or
@@ -67,7 +67,7 @@ From left to right on the main screen:
 
 ![The EQ editor](docs/images/peq-editor.png)
 
-Open the editor with EDIT in the EQ box on the main screen; DONE returns to the main screen.
+Open the editor with EDIT in the EQ box on the main screen; CLOSE returns to the main screen.
 
 - **Graph**: the response of the whole EQ (white line) from 20 Hz to 20 kHz, ±12 dB, and the
   curve of the selected band (red, with the area to 0 dB filled). Every band has a numbered
@@ -84,6 +84,29 @@ Open the editor with EDIT in the EQ box on the main screen; DONE returns to the 
 
 All changes are heard right away and are stored in the preset, like every other setting: the
 preset LED dims when the EQ differs from the stored preset.
+
+**GEQ Editor**
+
+![The graphic EQ editor](docs/images/geq-editor.png)
+
+A simpler way to edit the same 10 bands: a graphic EQ with ten sliders from 31 Hz to 16 kHz, with
+only the gain to set. GEQ in the editor switches to it and back. It takes the place of the parametric
+EQ, because both use the same bands.
+
+- **Graph**: the response of the whole EQ, as in the PEQ editor, above the sliders.
+- **Sliders**: drag the handle, in steps of 0.1 dB (±12 dB); it hangs at 0 dB. A tap above the handle
+  is 0.1 dB up, below it 0.1 dB down. A double tap on the handle sets it to 0 dB.
+- **Bands**: four starting points, to adjust from there: BASS (more low end), WARM (softer, less
+  sharp), CLEAR (voices and detail) and LOW VOL (for listening at a low volume). The LED shows the one
+  the sliders are at; tap it again to go back to your sliders from before. ALL FLAT sets all sliders
+  to 0 dB.
+- **Output**: the preamp is set automatically, so boosting doesn't clip; a boost makes the music a bit
+  softer overall. ON switches the whole EQ on or off.
+- **Switching**: from GEQ to PEQ all values stay, and GEQ goes back as long as no frequency or Q is
+  changed. From another parametric EQ it starts flat: press GEQ twice. The volume doesn't jump: the
+  old preamp stays until you move a slider.
+- **Profiles**: each profile keeps its mode (the PEQ or GEQ tag in the list), and loading it switches
+  to that mode.
 
 **Profiles**
 
@@ -118,24 +141,6 @@ itself. Load the profile in such a preset and store the preset to take over the 
 
 The profiles are in `data/peq.yml` (not in git). The backend creates it with the HD 800 S (rtings)
 profile when it doesn't exist. An entry without an `id` gets one at the next start.
-
-**Graphic EQ**
-
-The GEQ button in the editor switches to a graphic EQ: ten sliders from 31 Hz to 16 kHz, with only
-the gain to set. It uses the same ten bands, so it takes the place of the headphone correction.
-
-- **Slider**: drag its handle, in steps of 0.1 dB; it hangs at 0 dB. A tap above the handle is 0.1 dB
-  up, below it 0.1 dB down. A double tap on the handle sets it to 0 dB.
-- **Bands**: four starting points, to adjust from there: BASS (more low end), WARM (softer, less sharp),
-  CLEAR (voices and detail) and LOW VOL (for listening at a low volume). The LED shows the one the
-  sliders are at; tap it again to go back to your sliders from before. ALL FLAT sets all sliders to
-  0 dB. The preamp makes a boost a bit softer overall.
-- **Preamp**: set automatically, so boosting doesn't clip.
-- **Switching**: from the graphic to the parametric EQ all values stay, and GEQ goes back as long as
-  no frequency or Q is changed. From another parametric EQ it starts flat: press GEQ twice. The
-  volume doesn't jump: the old preamp stays until you move a slider.
-- **Profiles**: each profile keeps its mode (the PEQ or GEQ tag in the list), and loading it switches
-  to that mode.
 
 **AutoEq import**
 
