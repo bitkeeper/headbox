@@ -119,6 +119,24 @@ itself. Load the profile in such a preset and store the preset to take over the 
 The profiles are in `data/peq.yml` (not in git). The backend creates it with the HD 800 S (rtings)
 profile when it doesn't exist. An entry without an `id` gets one at the next start.
 
+**Graphic EQ**
+
+The GEQ button in the editor switches to a graphic EQ: ten sliders from 31 Hz to 16 kHz, with only
+the gain to set. It uses the same ten bands, so it takes the place of the headphone correction.
+
+- **Slider**: drag its handle, in steps of 0.1 dB; it hangs at 0 dB. A tap above the handle is 0.1 dB
+  up, below it 0.1 dB down. A double tap on the handle sets it to 0 dB.
+- **Bands**: four starting points, to adjust from there: BASS (more low end), WARM (softer, less sharp),
+  CLEAR (voices and detail) and LOW VOL (for listening at a low volume). The LED shows the one the
+  sliders are at; tap it again to go back to your sliders from before. ALL FLAT sets all sliders to
+  0 dB. The preamp makes a boost a bit softer overall.
+- **Preamp**: set automatically, so boosting doesn't clip.
+- **Switching**: from the graphic to the parametric EQ all values stay, and GEQ goes back as long as
+  no frequency or Q is changed. From another parametric EQ it starts flat: press GEQ twice. The
+  volume doesn't jump: the old preamp stays until you move a slider.
+- **Profiles**: each profile keeps its mode (the PEQ or GEQ tag in the list), and loading it switches
+  to that mode.
+
 **AutoEq import**
 
 The Pi needs internet to search and import AutoEq. Nothing of AutoEq is installed: at the first

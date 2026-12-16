@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activeStarter,
   autoEqSource,
   bandResponse,
   checkProfileName,
   coefficients,
   formatFreq,
   formatGain,
+  GEQ_FREQS,
+  GEQ_STARTERS,
   logFrequencies,
   magnitudeDb,
+  neededPreamp,
+  sliderGain,
   profileDiff,
   totalResponse,
   type PeqBand,
@@ -62,11 +67,58 @@ describe('peq response', () => {
   });
 });
 
+describe('graphic eq', () => {
+  const types: PeqType[] = ['Lowshelf', ...Array<PeqType>(8).fill('Peaking'), 'Highshelf'];
+  // the bands of the backend (GEQ_BANDS)
+  const geq = (gains: number[]) =>
+    gains.map((gain, i) => (i === 0 ? band(45, 0.7, gain) : i === 9 ? band(11300, 0.7, gain) : band(GEQ_FREQS[i], 1.41, gain)));
+
+  // the same values are in backend/tests/test_peq.py
+  it('needs the same preamp as the backend sets', () => {
+    const bands = geq([5, 4, 2.5, 0.5, -1, 0, 1, 2.5, 1.5, 1]);
+    expect(Math.max(...totalResponse(types, bands, logFrequencies(240)))).toBeCloseTo(5.593024, 5);
+    expect(neededPreamp(types, bands)).toBe(-5.6);
+    expect(neededPreamp(types, geq([0, 0, 0, 0, 0, 0, 0, 0, 3, 8]))).toBe(-8);
+    expect(neededPreamp(types, geq([0, 0, 0, 0, 6, 6, 0, 0, 0, 0]))).toBe(-7.2);
+    expect(neededPreamp(types, geq([0, -3, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe(0);
+  });
+
+  it('starting points are recognised and leave room in the preamp', () => {
+    for (const { name, gains } of GEQ_STARTERS) {
+      expect(gains).toHaveLength(10);
+      expect(activeStarter(geq(gains))).toBe(name);
+      expect(neededPreamp(types, geq(gains))).toBeGreaterThan(-6);
+      expect(activeStarter(geq(gains.map((gain, i) => (i === 3 ? gain + 0.1 : gain))))).toBeNull();
+    }
+    expect(activeStarter(geq(Array(10).fill(0)))).toBeNull();
+    expect(activeStarter([])).toBeNull();
+  });
+
+  it('a slider moves in steps of 0.1 dB and hangs at 0 without skipping a value', () => {
+    expect(sliderGain(3, 0)).toBe(3);
+    expect(sliderGain(3, 0.1)).toBe(3.1);
+    expect(sliderGain(0, 0.4)).toBe(0);
+    expect(sliderGain(0, 0.5)).toBe(0.1);
+    expect(sliderGain(0, -0.5)).toBe(-0.1);
+    expect(sliderGain(1, -1.5)).toBe(0);
+    expect(sliderGain(1, -1.9)).toBe(-0.1);
+    expect(sliderGain(11, 5)).toBe(12);
+    expect(sliderGain(-11, -5)).toBe(-12);
+  });
+
+  it('the outer sliders reach most of their gain at their label', () => {
+    const [low, high] = totalResponse(types, geq([6, 0, 0, 0, 0, 0, 0, 0, 0, 6]), [31, 16000]);
+    expect(low).toBeGreaterThan(4);
+    expect(high).toBeGreaterThan(4);
+  });
+});
+
 describe('peq profiles', () => {
   const profile: PeqProfile = {
     id: 'hd800s-rtings',
     name: 'HD 800 S',
     source: 'rtings',
+    mode: 'peq',
     gain: -6.3,
     bands: [band(105, 0.7, 6.4), band(2021, 0.76, 1.9)],
   };
@@ -87,12 +139,16 @@ describe('peq profiles', () => {
     expect(profileDiff(profile.bands, -7, profile)).toEqual({ bands: [false, false], gain: true, any: true });
   });
 
+  it('the preamp of the graphic eq is automatic, not a difference', () => {
+    expect(profileDiff(profile.bands, -7, profile, 'geq').any).toBe(false);
+  });
+
   it('no profile: nothing differs', () => {
     expect(profileDiff([band(1, 1, 1)], 0, null)).toEqual({ bands: [false], gain: false, any: false });
   });
 
   it('checks profile names like the backend', () => {
-    const profiles = [profile, { id: 'p1', name: 'Warm', source: '' }];
+    const profiles = [profile, { id: 'p1', name: 'Warm', source: '', mode: 'geq' as const }];
     expect(checkProfileName('  New one ', profiles, null)).toBe('');
     expect(checkProfileName('   ', profiles, null)).toBe('empty');
     expect(checkProfileName('x'.repeat(21), profiles, null)).toBe('too long');

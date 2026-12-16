@@ -4,7 +4,7 @@
  */
 import { socket } from './socket';
 import type { HeadboxState, StateKey, UiLayout } from './state.svelte';
-import type { PeqBand } from '../peq';
+import type { PeqBand, PeqMode } from '../peq';
 
 export function send<K extends StateKey>(key: K, value: HeadboxState[K]) {
   (socket.emit as (event: K, value: HeadboxState[K]) => void)(key, value);
@@ -43,6 +43,8 @@ export const setRoomEnable = (value: boolean) => send('room_enabled', value);
 export const setRoomSelection = (value: number) => send('room_selection', value);
 
 export const setPeqEnable = (value: boolean) => send('peq_enabled', value);
+// 'geq' may need a second press (peq_mode_confirm), 'peq' while parametric cancels that
+export const setPeqMode = (value: PeqMode) => send('peq_mode', value);
 // always the whole list of bands
 export const setPeqBands = (value: PeqBand[]) => send('peq_bands', value);
 export const setPeqGain = (value: number) => send('peq_gain', value);

@@ -10,6 +10,7 @@ import pytest
 from cdsp import CDSPPipeline, CDSPSliders, CDSPStatus
 from eventhandlers import SioEventHandler, BACKEND_ID, TARGET_COUNT
 from installation import Installation
+from peq import geq_bands, is_geq
 from selections import load_crossfeed_modes, load_rooms
 from sourcemanager import SourceManager
 from sources import SourceConfig, STDIN
@@ -93,7 +94,8 @@ def test_switch_echoed_to_all_and_applied(handler):
 @pytest.mark.parametrize('event, data', [('mono', 1), ('mute_enabled', 'on'), ('volume_level', 'x'),
                                          ('balance_level', [1]), ('preset_selection', 6),
                                          ('preset_selection', None), ('peq_bands', [1]), ('peq_gain', 'x'),
-                                         ('ui_layout', 'wide'), ('ui_layout', 1)])
+                                         ('ui_layout', 'wide'), ('ui_layout', 1),
+                                         ('peq_mode', 'wide'), ('peq_mode', ['geq'])])
 def test_invalid_value_ignored_and_sent_back_to_the_sender(handler, event, data):
     before = handler._state.value(event)
     run(getattr(handler, event)('SID', data))
@@ -199,3 +201,82 @@ def test_main_fader_not_read_back_after_an_own_change(handler):
         await handler.follow_main_fader()
     run(change_and_follow())
     assert handler._state.config.volume_level == -10.0
+
+def _bands(*gains, freq=None):
+    return [{'freq': freq or band.freq, 'q': band.q, 'gain': gain} for band, gain in zip(geq_bands(), gains, strict=True)]
+
+def test_geq_from_a_correction_confirmed_flat_and_not_louder(handler):
+    preset = handler._state.preset
+    run(handler.peq_mode('SID', 'geq'))
+    assert preset.peq_mode == 'peq' and handler.sio.last('peq_mode_confirm') == (True, None)
+    assert not handler._cdsp.calls
+    run(handler.peq_mode('SID', 'geq'))
+    assert preset.peq_mode == 'geq' and preset.peq_bands == geq_bands() and preset.peq_profile is None
+    assert handler.sio.last('peq_mode_confirm') == (False, None)
+    assert handler.sio.last('peq_profile_ref') == (None, None)
+    assert handler._cdsp.calls == [('set_peq', geq_bands(), -6.3)]
+
+@pytest.mark.parametrize('event, data', [('peq_mode', 'peq'), ('peq_profile', 'hd800s-rtings'), ('peq_gain', -5),
+                                         ('peq_profile_store', True), ('preset_selection', 1),
+                                         ('peq_bands', [{'freq': 900, 'q': 1, 'gain': 1}] * 10)])
+def test_geq_confirm_cancelled_by_another_action(handler, event, data):
+    run(handler.peq_mode('SID', 'geq'))
+    run(getattr(handler, event)('SID', data))
+    assert handler._state.config.peq_mode_confirm is False
+    run(handler.peq_mode('SID', 'geq'))
+    assert handler._state.preset.peq_mode == 'peq'
+
+def test_geq_confirm_disarms_store(handler):
+    run(handler.peq_profile_store('SID', True))
+    run(handler.peq_mode('SID', 'geq'))
+    assert handler._state.config.peq_profile_store is False and handler._state.config.peq_mode_confirm is True
+
+def test_geq_to_peq_and_back_keeps_the_values(handler):
+    preset = handler._state.preset
+    preset.peq_mode, preset.peq_bands, preset.peq_gain = 'geq', geq_bands(), 0.0
+    run(handler.peq_bands('SID', _bands(0, 0, 0, 0, 0, 6, 0, 0, 0, 0)))
+    bands, calls = list(preset.peq_bands), len(handler._cdsp.calls)
+    run(handler.peq_mode('SID', 'peq'))
+    assert preset.peq_mode == 'peq' and len(handler._cdsp.calls) == calls
+    run(handler.peq_mode('SID', 'geq'))
+    assert preset.peq_mode == 'geq' and preset.peq_bands == bands and preset.peq_gain == -6.0
+
+def test_geq_direct_lowers_a_preamp_that_would_clip_and_an_off_band_is_flat(handler):
+    data = _bands(0, 0, 0, 0, 0, 6, 0, 0, 0, 9)
+    data[9]['enabled'] = False
+    run(handler.peq_bands('SID', data))
+    run(handler.peq_gain('SID', 0))
+    run(handler.peq_mode('SID', 'geq'))
+    preset = handler._state.preset
+    assert preset.peq_gain == -6.0 and preset.peq_bands[9].gain == 0.0 and preset.peq_bands[9].enabled
+
+def test_geq_bands_fixed_and_preamp_not_from_the_ui(handler):
+    preset = handler._state.preset
+    preset.peq_mode, preset.peq_bands, preset.peq_gain = 'geq', geq_bands(), 0.0
+    run(handler.peq_bands('SID', _bands(0, 0, 0, 0, 0, 6, 0, 0, 0, 0, freq=1234)))
+    assert is_geq(preset.peq_bands) and preset.peq_bands[5].gain == 6.0
+    assert handler._cdsp.calls[-1] == ('set_peq', preset.peq_bands, -6.0)
+    run(handler.peq_gain('SID', -1))
+    assert preset.peq_gain == -6.0 and handler.sio.last('peq_gain') == (-6.0, 'SID')
+
+def test_geq_preamp_goes_up_in_steps_after_a_slider_moves(handler, monkeypatch):
+    monkeypatch.setattr('eventhandlers.PEQ_UPDATE_INTERVAL_S', 0.005)
+    preset = handler._state.preset
+    preset.peq_mode, preset.peq_bands, preset.peq_gain = 'geq', geq_bands(), -2.3
+    run(handler.peq_bands('SID', _bands(0, 0, 0, 0, 0, -1, 0, 0, 0, 0)))
+    gains = [call[2] for call in handler._cdsp.calls if call[0] == 'set_peq']
+    assert gains == [-1.8, -1.3, -0.8, -0.3, 0.0] and preset.peq_gain == 0.0
+
+def test_geq_profile_stored_and_loaded_with_its_mode(handler):
+    state = handler._state
+    state.preset.peq_mode, state.preset.peq_bands, state.preset.peq_profile = 'geq', geq_bands(), None
+    run(handler.peq_profile_store('SID', True))
+    run(handler.peq_profile('SID', 'new'))
+    created = state.preset.peq_profile
+    profile = state.profiles.find(created)
+    # its automatic preamp, not the lower one still set
+    assert profile.mode == 'geq' and profile.gain == 0.0 and profile.name == 'Graphic (2)'
+    run(handler.peq_profile('SID', 'hd800s-rtings'))
+    assert state.preset.peq_mode == 'peq' and handler.sio.last('peq_mode') == ('peq', None)
+    run(handler.peq_profile('SID', created))
+    assert state.preset.peq_mode == 'geq' and state.preset.peq_gain == 0.0

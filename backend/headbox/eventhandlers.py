@@ -21,7 +21,8 @@ from cdsp import CamillaDSPController, CDSPPipeline, CDSPSliders, CDSPStatus, wa
 from configuration import parse_bool, parse_level, LEVEL_RANGES, UI_LAYOUTS, VOLUME_LEVEL_MIN, VOLUME_LEVEL_MAX
 from files import write_file_atomic
 from installation import Installation
-from peq import PeqProfile, parse_bands, parse_preamp, MAX_PROFILES
+from peq import (PeqProfile, parse_bands, parse_preamp, auto_preamp, geq_bands, is_geq, to_geq, MAX_PROFILES,
+                 MODE_PEQ, MODE_GEQ, PEQ_MODES)
 import roomfiles
 from settings import (VERSION, STATE_DIR, CDSP_HOST, CDSP_PORT, CDSP_TITLE, AUTOEQ_URL, COEFFS_DIR, CDSP_CONFIG,
                       SHIPPED_CDSP_CONFIG, MPC)
@@ -39,6 +40,8 @@ CROSSFEED_UPDATE_INTERVAL_S = 0.1
 
 # minimum interval between peq config updates while a knob of the eq editor is turned
 PEQ_UPDATE_INTERVAL_S = 0.1
+# how much louder the automatic preamp of the graphic EQ gets per peq update; softer is at once, so it never clips
+PREAMP_RAMP_DB = 0.5
 
 # interval to check the cdsp connection and active config, and retry connecting
 CDSP_CHECK_INTERVAL_S = 2.0
@@ -98,6 +101,8 @@ class SioEventHandler:
         self._balance_task: asyncio.Task | None = None
         self._crossfeed_task: asyncio.Task | None = None
         self._peq_task: asyncio.Task | None = None
+        # a slider of the graphic EQ moved: the preamp is on its way up to its automatic value
+        self._preamp_ramp = False
         self._preset_dirty = state.is_preset_dirty()
         # per room: True when its files are missing (event 'room_missing'), updated after a download
         self._room_missing = installation.room_missing()
@@ -177,10 +182,27 @@ class SioEventHandler:
 
     async def set_peq_profile_mode(self, store: bool, delete: bool):
         ''' arm or disarm storing into / deleting a profile, at most one of both '''
+        if store or delete:
+            await self._cancel_mode_confirm()
         self._config.peq_profile_store = store
         self._config.peq_profile_delete = delete
         await self.sio.emit('peq_profile_store', store)
         await self.sio.emit('peq_profile_delete', delete)
+
+    async def _set_mode_confirm(self, confirm: bool):
+        ''' wait for the second press that starts the graphic EQ flat, or stop waiting '''
+        if confirm != self._config.peq_mode_confirm:
+            self._config.peq_mode_confirm = confirm
+            await self.sio.emit('peq_mode_confirm', confirm)
+
+    async def _cancel_mode_confirm(self):
+        await self._set_mode_confirm(False)
+
+    async def _set_peq_gain(self, gain: float):
+        ''' a preamp headbox sets itself, sent only when it changes '''
+        if gain != self._preset.peq_gain:
+            self._preset.peq_gain = gain
+            await self.preset_changed('peq_gain')
 
     async def store_pending(self):
         ''' at shutdown: a store still waiting is written now '''
@@ -338,9 +360,21 @@ class SioEventHandler:
         # changes from here on schedule a new update
         self._peq_task = None
         try:
+            await self._step_preamp()
             await self._cdsp.set_peq(self._preset.peq_bands, self._preset.peq_gain)
         except Exception as exp:
             logging.exception('peq update: %s', exp)
+
+    async def _step_preamp(self):
+        ''' graphic EQ: the preamp a step up to its automatic value, the next step at the next update '''
+        if not self._preamp_ramp:
+            return
+        target = auto_preamp(self._preset.peq_bands)
+        gain = min(target, round(self._preset.peq_gain + PREAMP_RAMP_DB, 1))
+        self._preamp_ramp = gain < target
+        await self._set_peq_gain(gain)
+        if self._preamp_ramp:
+            self.schedule_peq_update()
 
     @socketio_event
     async def connect(self, sid: str, _environ):
@@ -402,6 +436,8 @@ class SioEventHandler:
             await self._store.store_now()
             await self.update_preset_dirty()
         else:
+            self._preamp_ramp = False
+            await self._cancel_mode_confirm()
             preset = self._state.presets[data]
             self._state.preset = replace(preset, peq_bands=list(preset.peq_bands))
             await self.send_state(None, preset_only=True)
@@ -548,19 +584,64 @@ class SioEventHandler:
         bands = parse_bands(data)
         if bands is None:
             return await self._invalid(sid, 'peq_bands', data)
-        self._preset.peq_bands = bands
+        await self._cancel_mode_confirm()
+        geq = self._preset.peq_mode == MODE_GEQ
+        self._preset.peq_bands = to_geq(bands) if geq else bands
         await self.preset_changed('peq_bands')
+        if geq:
+            # softer at once, in the same update as the bands; louder in steps (_step_preamp)
+            target = auto_preamp(self._preset.peq_bands)
+            await self._set_peq_gain(min(target, self._preset.peq_gain))
+            self._preamp_ramp = self._preset.peq_gain < target
         # every change is a config update, throttle it while a knob is turned
         self.schedule_peq_update()
 
     @socketio_event
     async def peq_gain(self, sid: str, data: float):
         gain = parse_preamp(data)
-        if gain is None:
+        # the preamp of the graphic EQ is automatic
+        if gain is None or self._preset.peq_mode == MODE_GEQ:
             return await self._invalid(sid, 'peq_gain', data)
+        await self._cancel_mode_confirm()
         self._preset.peq_gain = gain
         await self.preset_changed('peq_gain')
         self.schedule_peq_update()
+
+    @socketio_event
+    async def peq_mode(self, sid: str, data: str):
+        ''' switch between the parametric and the graphic EQ (PEQ_PLAN.md phase 5). To parametric: all values stay.
+            To graphic: the gains stay when the frequencies and Q are still those of the graphic EQ, else it starts
+            flat, only at the second press (peq_mode_confirm). 'peq' while parametric cancels that
+        '''
+        if data not in PEQ_MODES:
+            return await self._invalid(sid, 'peq_mode', data)
+        if data == self._preset.peq_mode:
+            await self._cancel_mode_confirm()
+            await self.sio.emit('peq_mode', data, sid)
+            return
+        if data == MODE_PEQ:
+            self._preamp_ramp = False
+            self._preset.peq_mode = MODE_PEQ
+            await self.preset_changed('peq_mode')
+            return
+        direct = is_geq(self._preset.peq_bands)
+        if not direct and not self._config.peq_mode_confirm:
+            await self.set_peq_profile_mode(False, False)
+            await self._set_mode_confirm(True)
+            await self.sio.emit('peq_mode', self._preset.peq_mode, sid)
+            return
+        await self._cancel_mode_confirm()
+        await self.set_peq_profile_mode(False, False)
+        self._preset.peq_bands = to_geq(self._preset.peq_bands) if direct else geq_bands()
+        self._preset.peq_mode = MODE_GEQ
+        await self.preset_changed('peq_bands')
+        await self.preset_changed('peq_mode')
+        if not direct:
+            self._preset.peq_profile = None
+            await self.peq_profile_ref_changed()
+        # not louder until a slider moves: from a correction to flat would be a jump of its whole preamp
+        await self._set_peq_gain(min(self._preset.peq_gain, auto_preamp(self._preset.peq_bands)))
+        await self._cdsp.set_peq(self._preset.peq_bands, self._preset.peq_gain)
 
     @socketio_event
     async def peq_profile(self, sid: str, data):
@@ -580,8 +661,12 @@ class SioEventHandler:
             logging.warning('unknown peq profile %r from the ui, ignored', profile_id)
             await self.sio.emit('peq_profile', self._preset.peq_profile, sid)
             return
+        self._preamp_ramp = False
+        await self._cancel_mode_confirm()
+        self._preset.peq_mode = profile.mode
         self._preset.peq_bands = list(profile.bands)
         self._preset.peq_gain = profile.gain
+        await self.preset_changed('peq_mode')
         await self.preset_changed('peq_bands')
         await self.preset_changed('peq_gain')
         self._preset.peq_profile = profile.id
@@ -591,10 +676,13 @@ class SioEventHandler:
 
     async def _store_peq_profile(self, sid: str, profile_id):
         created = profile_id == 'new'
+        preset = self._preset
+        # graphic EQ: its automatic preamp, also while the current one is still lower
+        gain = auto_preamp(preset.peq_bands) if preset.peq_mode == MODE_GEQ else preset.peq_gain
         if created:
-            profile = self._profiles.create(self._preset.peq_profile, self._preset.peq_gain, self._preset.peq_bands)
+            profile = self._profiles.create(preset.peq_profile, gain, preset.peq_bands, preset.peq_mode)
         else:
-            profile = self._profiles.store_into(profile_id, self._preset.peq_gain, self._preset.peq_bands)
+            profile = self._profiles.store_into(profile_id, gain, preset.peq_bands, preset.peq_mode)
         if profile is None:
             return
         self._preset.peq_profile = profile.id

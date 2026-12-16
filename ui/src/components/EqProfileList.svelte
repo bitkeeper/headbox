@@ -5,6 +5,8 @@
   - long press (touch) or double click (mouse): `onrename`. A long press doesn't pick; with the
     mouse the first click of a double click does (it loads the profile, as a tap does)
   - scrolls by swiping when the rows don't fit; a touch that moves never becomes a long press
+  - a tag shows whether a profile is a parametric or a graphic EQ
+  - `confirm`: what is lost by the second press of geq, instead of the status line
   - import mode (the autoeq search, phase 4, started with the autoeq button of the editor): the
     search results instead of the profiles, tap: `onimport`, and in the status line the date of
     the cached list with `refresh`
@@ -17,6 +19,7 @@
     current,
     changed,
     mode,
+    confirm = null,
     autoeq,
     onpick,
     onrename,
@@ -30,6 +33,8 @@
     /** the values differ from the current profile */
     changed: boolean;
     mode: 'load' | 'store' | 'delete' | 'import';
+    /** geq is pressed once: what the second press does */
+    confirm?: string | null;
     /** the autoeq search: its results, the search text typed, the list date, busy, a message */
     autoeq: { results: AutoEqResult[]; typed: string; listDate: string | null; busy: boolean; message: string | null };
     /** a profile id, or 'new' in store mode */
@@ -57,7 +62,9 @@
   );
 
   const status = $derived(
-    mode === 'store'
+    confirm
+      ? { left: confirm, right: 'geq again: ok' }
+      : mode === 'store'
       ? { left: 'store · tap a profile or new', right: 'store again: cancel' }
       : mode === 'delete'
         ? { left: 'delete · tap a profile', right: 'delete again: cancel' }
@@ -132,7 +139,7 @@
 
 <div class="EqProfileList" class:armed={mode === 'store' || mode === 'delete'}>
   <div class="EqProfileList-status">
-    <span class="EqProfileList-mode" class:message={autoeq.message !== null && !autoeq.busy} title={status.left}>{status.left}</span>
+    <span class="EqProfileList-mode" class:message={confirm !== null || (autoeq.message !== null && !autoeq.busy)} title={status.left}>{status.left}</span>
     <span class="EqProfileList-right">
       {status.right}
       {#if mode === 'import'}
@@ -164,6 +171,7 @@
         <span class="EqProfileList-changed"><span class="mark-amber on"></span>changed</span>
       {/if}
       <span class="EqProfileList-source">{profile.source}</span>
+      <span class="EqProfileList-tag" class:geq={profile.mode === 'geq'}>{profile.mode}</span>
     </button>
   {/each}
   {#if mode === 'store'}
@@ -319,6 +327,20 @@
     text-align: right;
     font-size: 11px;
     color: #8796a3;
+  }
+
+  .EqProfileList-tag {
+    flex: none;
+    margin-left: 5px;
+    padding: 0 7px;
+    border: 1px solid currentColor;
+    border-radius: 9px;
+    font-size: 11px;
+    color: #8796a3;
+  }
+
+  .EqProfileList-tag.geq {
+    color: white;
   }
 
   .EqProfileList-empty {
