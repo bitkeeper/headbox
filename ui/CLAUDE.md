@@ -93,8 +93,8 @@ In production the socket connects to the same origin, because the backend serves
 
 The main page has two layouts, chosen by the backend key `ui_layout` (`docs/LAYOUT_TOGGLE_PLAN.md`):
 `classic` (the pixel-tuned original, the `{:else}` branch in `App.svelte`) and `meters` (wide
-needle meters over Balance, Mode, Gain and MS-Matrix at half height). The hidden toggle is a tap on
-the version label in the Volume box. The levels are two views, `LevelsBar` (classic) and `LevelsVu`
+needle meters over Balance, Mode, Gain and MS-Matrix at half height). A LED / VU selector above the version
+label in the Volume box (two leds and a button, like IN / OUT) switches between them. The levels are two views, `LevelsBar` (classic) and `LevelsVu`
 (meters), with the IN / OUT selector `LevelsSides` and its choice (`levelsSide`) shared, so it
 survives a switch. The meters-only view props (`half`, `row`) default to the classic look, so classic must stay pixel-identical: compare a 1920×550 screenshot with the
 previous build after a change to these views.

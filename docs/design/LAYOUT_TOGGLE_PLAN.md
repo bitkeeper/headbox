@@ -72,6 +72,11 @@ audio keys listed in `ui/CLAUDE.md`.
 
 ## 4. The toggle control
 
+> **Replaced.** The version label is plain text again. Above it in the Volume box is a LED / VU
+> selector like the IN / OUT one of the levels: two leds, the lit one the current layout, and a
+> button that switches (`Volume.svelte`). The labels stay fixed, as on a real device.
+> The text below is the original design.
+
 The toggle is **hidden**: a tap on the version label (`HEADBOX 0.5.3`) at the bottom of the
 **Volume** box switches to the other layout. There is no extra button, LED or label.
 

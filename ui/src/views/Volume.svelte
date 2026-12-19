@@ -2,8 +2,13 @@
   import Box from '../components/Box.svelte';
   import Led from '../components/Led.svelte';
   import KnobDb, { knobStyle } from '../lib/knob/KnobDb.svelte';
-  import { hb, about } from '../lib/backend/state.svelte';
+  import { hb, about, type UiLayout } from '../lib/backend/state.svelte';
   import { setMute, setUiLayout, setVolumeLevel } from '../lib/backend/emit';
+
+  const layouts: { layout: UiLayout; title: string }[] = [
+    { layout: 'classic', title: 'LED' },
+    { layout: 'meters', title: 'VU' },
+  ];
 </script>
 
 <Box title="volume" style="background-color: transparent; border-right: solid; border-color: #BDC9D7">
@@ -23,49 +28,48 @@
   <div style="padding-top: 10px"></div>
   <Led title="mute" value={hb.mute_enabled} />
   <button class="button-black" aria-label="mute" onclick={() => setMute(!hb.mute_enabled)}></button>
-  <!-- the version, on one line with the camilladsp status in the source box. A tap switches the layout of
-       the main page (hidden toggle, docs/LAYOUT_TOGGLE_PLAN.md); it looks like plain text -->
+  <!-- the layout of the main page (docs/design/LAYOUT_TOGGLE_PLAN.md): two leds and a button, like the
+       in / out selector of the levels -->
+  <ul class="Volume-layout">
+    {#each layouts as l (l.layout)}
+      <li style="list-style-type: none">
+        <Led title={l.title} value={hb.ui_layout === l.layout} ledRight={l.layout === 'meters'} style="float: left" />
+      </li>
+    {/each}
+  </ul>
+  <button
+    class="button-black"
+    aria-label="switch between the led bar and vu meter layout"
+    onclick={() => setUiLayout(hb.ui_layout === 'meters' ? 'classic' : 'meters')}
+  ></button>
+  <!-- the version, on one line with the camilladsp status in the source box -->
   {#if about.version}
-    <button
-      class="Volume-version"
-      aria-label="headbox {about.version}, switch layout"
-      onclick={() => setUiLayout(hb.ui_layout === 'meters' ? 'classic' : 'meters')}
-    >headbox {about.version}</button>
+    <div class="Volume-version">headbox {about.version}</div>
   {/if}
 </Box>
 
 <style>
+  /* the layout selector at the bottom, above the version; in one row like LevelsSides */
+  .Volume-layout {
+    margin-top: auto;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding-left: 0;
+  }
+
+  /* no spacing below the items of a row (global li rule) */
+  .Volume-layout li {
+    margin-bottom: 0;
+  }
+
   /* same position and height as the LedStatus in the source box */
   .Volume-version {
-    /* a button that looks like the text it was: first the button defaults off (font also sets the
-       line height, so before it) */
-    font: inherit;
-    position: relative;
-    border: 0;
-    margin: 0;
-    padding: 0;
-    background: none;
-    color: inherit;
-    letter-spacing: inherit;
-
-    margin-top: auto;
+    margin-top: 26px;
     margin-bottom: 36px;
     padding-top: 5px;
     padding-bottom: 10px;
     line-height: 12px;
-    text-transform: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  /* a larger hit area for a finger (at least 44 px high), without moving anything */
-  .Volume-version::after {
-    content: '';
-    position: absolute;
-    inset: -9px -12px;
-  }
-
-  .Volume-version:focus:not(:focus-visible) {
-    outline: none;
   }
 </style>
