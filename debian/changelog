@@ -1,3 +1,15 @@
+headbox (0.7.1) unstable; urgency=medium
+
+  * The UI scales down to fit a smaller browser window (factor 0.6 to 1.0,
+    scrollbars below that); phones and tablets scale it with the viewport.
+  * The layout of the main page is switched with a LED / VU selector above
+    the version label in the Volume box, two leds and a button like IN /
+    OUT, instead of a hidden tap on the version label.
+  * The led bars are taller (335 px instead of 300), and in the meters
+    layout the IN / OUT button is aligned with the bottom of the VU meters.
+
+ -- bitkeeper <headbox@bitlab.nl>  Sat, 19 Dec 2026 10:15:04 +0100
+
 headbox (0.7.0) unstable; urgency=medium
 
   * A graphic EQ mode (GEQ) in the EQ editor, a simpler way to edit the same
