@@ -137,7 +137,7 @@
   const verb = $derived(mode === 'store' ? 'store into' : mode === 'delete' ? 'delete' : 'load');
 </script>
 
-<div class="EqProfileList" class:armed={mode === 'store' || mode === 'delete'}>
+<div class="EqProfileList scroll-area" class:armed={mode === 'store' || mode === 'delete'}>
   <div class="EqProfileList-status">
     <span class="EqProfileList-mode" class:message={confirm !== null || (autoeq.message !== null && !autoeq.busy)} title={status.left}>{status.left}</span>
     <span class="EqProfileList-right">

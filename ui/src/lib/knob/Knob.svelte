@@ -159,6 +159,10 @@
 
   /** react-rotary-knob started(): one drag gesture starting at `start` */
   function started(start: Point): Gesture {
+    // measured again for every drag: the ui scale (zoom) can change after mount
+    const rect = container.getBoundingClientRect();
+    cx = rect.width / 2;
+    cy = rect.height / 2;
     const initialAngle = valueToAngle(scale, rotateDegrees, value);
     if (parts) {
       // the helper overlay is centered on the knob svg

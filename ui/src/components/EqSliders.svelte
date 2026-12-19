@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import { formatGain, freqToX, GAIN_MAX, GAIN_MIN, GEQ_FREQS, GEQ_LABELS, GRAPH_PAD, sliderGain, type PeqBand } from '../lib/peq';
+  import { elementZoom } from '../lib/uiscale';
 
   let {
     bands,
@@ -43,13 +44,15 @@
   const x = (index: number) => freqToX(GEQ_FREQS[index], GRAPH_PAD.left, width - GRAPH_PAD.left - GRAPH_PAD.right);
   const clamp = (gain: number) => Math.max(GAIN_MIN, Math.min(GAIN_MAX, gain));
 
-  let drag: { index: number; pointer: number; y: number; gain: number; sent: number; moved: boolean; part: -1 | 0 | 1 } | null = null;
+  /** zoom: screen px per css px (ui scale), pointer positions are in screen px */
+  let drag: { index: number; pointer: number; y: number; zoom: number; gain: number; sent: number; moved: boolean; part: -1 | 0 | 1 } | null = null;
   let lastTap = { index: -1, time: 0 };
 
   /** where a slider is touched: 1 above the handle, -1 below it, 0 on it */
   function partAt(e: PointerEvent, index: number): -1 | 0 | 1 {
-    const top = (e.currentTarget as HTMLElement).getBoundingClientRect().top + GAIN_HEIGHT;
-    const above = top + y(bands[index].gain) - e.clientY;
+    const el = e.currentTarget as HTMLElement;
+    const pointerY = (e.clientY - el.getBoundingClientRect().top) / elementZoom(el);
+    const above = GAIN_HEIGHT + y(bands[index].gain) - pointerY;
     const half = e.pointerType === 'touch' ? HANDLE_TOUCH : HANDLE_MOUSE;
     return Math.abs(above) <= half ? 0 : above > 0 ? 1 : -1;
   }
@@ -65,7 +68,8 @@
     if (drag || e.button !== 0) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const gain = bands[index].gain;
-    drag = { index, pointer: e.pointerId, y: e.clientY, gain, sent: gain, moved: false, part: partAt(e, index) };
+    const zoom = elementZoom(e.currentTarget as HTMLElement);
+    drag = { index, pointer: e.pointerId, y: e.clientY, zoom, gain, sent: gain, moved: false, part: partAt(e, index) };
     onselect(index);
   }
 
@@ -80,7 +84,7 @@
     }
     // only the handle drags
     if (drag.part !== 0) return;
-    const gain = sliderGain(drag.gain, (drag.y - e.clientY) / PX_PER_DB);
+    const gain = sliderGain(drag.gain, (drag.y - e.clientY) / drag.zoom / PX_PER_DB);
     if (gain === drag.sent) return;
     drag.sent = gain;
     onchange(drag.index, gain);
