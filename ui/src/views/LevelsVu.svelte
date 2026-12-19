@@ -61,6 +61,8 @@
     align-items: center;
     flex-shrink: 0;
     width: 120px;
+    /* the bottom of the in / out button on the bottom of the meters */
+    align-self: flex-end;
   }
 
   .Levels-offline {

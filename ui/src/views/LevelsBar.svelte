@@ -9,7 +9,7 @@
 
   const shown = $derived(levels[levelsSide.side]);
 
-  const BAR_HEIGHT = 300;
+  const BAR_HEIGHT = 335;
 
   // one ballistics mode for the bars (lib/ballistics.ts)
   const mode = 'rms';
