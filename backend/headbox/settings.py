@@ -6,7 +6,7 @@ from os import path, environ
 from pathlib import Path
 
 # version of headbox: backend, UI and Debian package together (debian/rules checks they agree)
-VERSION = '0.7.0'
+VERSION = '0.7.1'
 
 REPO_DIR = path.abspath(path.join(path.dirname(__file__), '..', '..'))
 
