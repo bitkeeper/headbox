@@ -1,13 +1,34 @@
-/* fixed size kiosk display (1920 x 550): no page scrolling and no scrollbars, also when the
-   browser window is a bit smaller than the ui */
-html,
-body {
-  overflow: hidden;
-  scrollbar-width: none;
+/* kiosk display (1920 x 550): a smaller browser window scales the ui down (--ui-scale, see
+   lib/uiscale.ts) to at most 0.6, below that the window gets scrollbars (on the viewport, so only
+   html sets it) */
+html {
+  overflow: auto;
 }
 
-::-webkit-scrollbar {
-  display: none;
+/* a scrolling area in the ui (class scroll-area):
+   - mouse (pointer: fine): a thin dark scrollbar, a bit lighter when the pointer is over the area.
+     The gutter is always reserved, so the content doesn't move when the area starts to scroll.
+   - touch (pointer: coarse, the kiosk, phones, tablets): no scrollbar, scrolling by swiping */
+@media (pointer: fine) {
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: #2e3033 transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .scroll-area:hover {
+    scrollbar-color: #55575b transparent;
+  }
+}
+
+@media (pointer: coarse) {
+  .scroll-area {
+    scrollbar-width: none;
+  }
+
+  .scroll-area::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* area the ui does not fill when the browser window is taller than needed */
@@ -35,6 +56,8 @@ code {
   background: linear-gradient(#b4393f, #9a2e34);
   height: 550px;
   width: 100%;
+  min-width: 1919px;
+  zoom: var(--ui-scale, 1);
 }
 
 .hbox {
