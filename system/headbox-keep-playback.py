@@ -1,4 +1,8 @@
 #!/usr/bin/python3
+
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Keep the output device of headbox.yml on a package upgrade (docs/DEBIAN_PACKAGE_PLAN.md, 10).
 
     headbox-keep-playback.py <shipped> <current> <output>

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Meter ballistics: how fast a meter follows its input, like the physical meters it imitates.
  * Pure and driven by explicit time steps (ms), so results don't depend on the frame rate.

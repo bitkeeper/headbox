@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 # System user for headbox.service. CamillaDSP is reached over the network; the unit adds the group
 # audio (SupplementaryGroups) to read the ALSA controls of the sources.
 u headbox - "Headbox backend" /var/lib/headbox

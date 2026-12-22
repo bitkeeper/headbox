@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Headbox Alsa source: start CamillaDSP at the rate the sender has chosen (headbox-source@<id>.service).
 #
 # The environment comes from /var/lib/headbox/source-<id>.env, written by the backend before the start:

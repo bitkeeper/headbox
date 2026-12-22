@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2018 Hugo Zapata
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only AND MIT
+
 /**
  * Knob geometry, ported 1:1 from react-rotary-knob 3.0.3 (src/index.tsx, src/utils.ts)
  * so the knob behaves exactly like the React version, including its edge cases.

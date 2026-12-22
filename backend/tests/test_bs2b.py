@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The bs2b filter settings of a crossfeed level and the feedback knob """
 
 import pytest

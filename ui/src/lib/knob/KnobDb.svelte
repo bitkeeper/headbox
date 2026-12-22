@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
 <script lang="ts" module>
   export const knobStyle = 'width: 100px; height: 100px; display: inline-block; padding-top: 20px';
 </script>

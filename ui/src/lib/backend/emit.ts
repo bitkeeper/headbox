@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Provides all functions to send a socket.io message to the backend.
  * Same names and events as the React app (sockets/emit.tsx).

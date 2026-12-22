@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Parametric EQ editor (headbox PEQ_PLAN.md phase 2), full screen on top of the main row:
   - response graph and band selection
   - right, half height: the knobs of the selected band with reset and band on below them

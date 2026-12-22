@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 set -e
 
 # Put the base capture back in moOde's headbox.yml when an Alsa source's is still in it

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ Parametric EQ (PEQ_PLAN.md): band model, the profiles and the validation of band values
     The band values are part of the preset, the filters PEQ_1 .. PEQ_10 and PEQ_Gain are in headbox.yml.
     The profiles (data/peq.yml) are a library: loaded into the preset's bands and stored from them.

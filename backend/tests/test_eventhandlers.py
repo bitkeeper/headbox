@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The socket.io handlers with a fake socket.io server, a fake CamillaDSP and the state in a temporary folder:
     the checks of the values, the echo to the clients, presets, crossfeed and room, peq profiles and the main fader
     that follows CamillaDSP. No CamillaDSP, no network.

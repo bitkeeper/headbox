@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Knob of the eq editor in the style of the main row (Gain, Balance): skinS10 with the scale
   printed around the knob. Gains use KnobDb as is; frequency and Q use KnobLog with skinS10 and
   the same scale overlay as KnobDb (geometry of skinS10: viewBox 207, knob center 103).

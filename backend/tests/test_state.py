@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The state: loading data/state.yml (defaults, the checks, the old source ids) and data/peq.yml, and the delayed
     store """
 

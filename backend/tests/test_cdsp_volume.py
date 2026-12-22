@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The main volume from CamillaDSP (docs/USB_OTG_PLAN.md phase 13): reading the main fader, and the apply without
     the main fader (the moOde source keeps the volume from moOde's statefile). A fake client, no CamillaDSP.
 """

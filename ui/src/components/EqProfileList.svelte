@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Profile list of the eq editor (headbox PEQ_PLAN.md phase 3): a black display with a row per
   profile, the profile the preset is based on lit (with an amber mark when the values differ).
   - tap: `onpick` (load, or store into / delete when armed); in store mode a `new` row at the end

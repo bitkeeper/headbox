@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
 <script lang="ts">
   import Container from './components/Container.svelte';
   import Source from './views/Source.svelte';
@@ -17,17 +22,8 @@
   import { hb, peq } from './lib/backend/state.svelte';
   import Preset from './views/Preset.svelte';
   import Volume from './views/Volume.svelte';
-  import { swipe } from './lib/swipe';
-
-  // swipe functionality is moved to the mweb browser, no need for swip anymore
-  // swipe up/down switches to the moOde ui
-  const swipeUrl = import.meta.env.VITE_SWIPE_URL || 'http://192.168.178.33/';
-  const slide = () => {
-    window.location.href = swipeUrl;
-  };
 </script>
 
-<!-- <div class="App" use:swipe={{ onSwipedUp: slide, onSwipedDown: slide }}> -->
 <div class="App">
   <div class="horizontally-spaced-content">
     <!-- 10px at the top: the boxes (510 px) are centered in the 550 px display, 20 px red above and below -->

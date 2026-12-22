@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Display delay that keeps the meters in sync with what is heard.
  *

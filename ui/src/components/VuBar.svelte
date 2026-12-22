@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
 <script lang="ts">
   import { PeakHold, FLOOR } from '../lib/camilladsp';
   import { MeterBallistics, PPM_FALL_DB_PER_SEC, type BallisticsMode } from '../lib/ballistics';

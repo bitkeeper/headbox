@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The graphic EQ (docs/design/PEQ_PLAN.md phase 5): its bands, the automatic preamp and the mode in peq.yml and in
     the presets. The switching is in test_eventhandlers.py.
 """

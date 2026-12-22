@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ AutoEq import (PEQ_PLAN.md phase 4), with the test data in tests/autoeq: no clone, no internet """
 
 import asyncio

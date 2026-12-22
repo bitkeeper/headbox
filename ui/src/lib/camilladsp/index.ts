@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Direct, read-only monitoring connection to CamillaDSP (docs/VU_METER_PLAN.md).
  * Views and components import from here.

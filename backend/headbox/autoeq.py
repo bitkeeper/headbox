@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ AutoEq import (PEQ_PLAN.md phase 4): search the recommended results of AutoEq and convert the
     ParametricEQ.txt of a result into a profile.
     Nothing of AutoEq is bundled: the list of recommended results (results/README.md, ~6000 lines) is

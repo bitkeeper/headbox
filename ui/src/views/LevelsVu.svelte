@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
 <script lang="ts">
   /**
    * the levels of the meters layout (docs/LAYOUT_TOGGLE_PLAN.md): two analog vu meters side by

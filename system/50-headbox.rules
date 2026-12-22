@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Headbox (docs/USB_OTG_PLAN.md): the headbox user, the backend service, may start and stop the
 // CamillaDSP units of the Alsa sources (headbox-source@<id>.service, phase 9), nothing else.
 // systemctl asks systemd over D-Bus, so the service keeps NoNewPrivileges=yes.

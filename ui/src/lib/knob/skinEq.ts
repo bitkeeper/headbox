@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Knob skin of the eq editor: dark round knob with a white pointer and the value in the middle.
  * Same 207 x 207 viewBox and knob center (103.5) as skinS10, so KnobDb's overlay (0 dB tick)

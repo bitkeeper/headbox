@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   KnobLog is a variant of the rotary knob for values with a logarithmic scale, like a frequency
   or a Q factor (eq editor). Same handling as KnobDb:
   - the value maps logarithmically onto `steps` linear knob steps

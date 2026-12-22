@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The settings of the backend: environment variables, the same list as the README table and
     /etc/headbox/headbox.conf. Read once at import.
 """

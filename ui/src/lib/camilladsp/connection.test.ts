@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CdspConnection } from './connection.svelte';
 import { CdspError } from './protocol';

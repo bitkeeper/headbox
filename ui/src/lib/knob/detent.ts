@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Detent for a knob position (in linear knob steps): positions within `width` steps of
  * `center` map to `center`, so the knob 'hangs' there while dragging. The remaining travel on

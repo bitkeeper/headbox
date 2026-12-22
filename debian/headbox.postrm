@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 set -e
 
 # On purge, remove the state (presets, EQ profiles, AutoEq list) and the copied CamillaDSP config.

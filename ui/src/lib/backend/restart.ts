@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Reload the page after a backend restart, so an open UI (also the kiosk display) always runs the
  * deployed build. The backend sends a new id at every start (event 'backend_id', first thing on

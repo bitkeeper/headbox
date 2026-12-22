@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The room files of rooms.yml in COEFFS_DIR/rooms (BRIR_PLAN.md phases 4 to 6): which rooms miss a file, the
     download of the missing originals from the url of their room, and the files for the other sample rates,
     made with sox from the originals. All in the background at startup.

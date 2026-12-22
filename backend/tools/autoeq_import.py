@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ Import the parametric EQ of an AutoEq result as a headbox profile (PEQ_PLAN.md phase 4a).
 
     autoeq_import.py "HD 800 S"                      list the matches, or import the one match

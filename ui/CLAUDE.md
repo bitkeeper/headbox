@@ -81,9 +81,8 @@ In production the socket connects to the same origin, because the backend serves
   - `knobMath.ts` mirrors d3-scale exactly.
   - `skinS10.ts` is generated from `react-rotary-knob-skin-pack`. Keep the MIT notice.
 - **Event delegation:** Svelte 5 delegates `on*` attributes to the root, which bypasses
-  `stopImmediatePropagation`. The knob stops its touches that way, so that knob drags never
-  reach `use:swipe` (`src/lib/swipe.ts`, a port of react-swipeable 7). Both must keep using
-  native listeners.
+  `stopImmediatePropagation`. The knob stops its touches that way, so its listeners must stay
+  native. (The swipe to the moOde UI, `swipe.ts`, is gone: mweb does that now.)
 - **Layout** is pixel-tuned (spacer divs with percentage heights, `<li>` outside `<ul>`, and the
   global `li:not(:last-child)` rule in `app.css`, which CRA also applied globally). CSS changes
   shift pixels, so compare against a 1920×550 screenshot of the React app or of the previous

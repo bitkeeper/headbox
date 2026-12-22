@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FLOOR, LevelsStore, UI_LATENCY_MS, VU_SUBSCRIPTION, toChannels } from './levels.svelte';
 import { computeDelays } from './delay';

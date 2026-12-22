@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 [Unit]
 Description=Headbox CamillaDSP for the source %i (an Alsa source of sources.yml)
 Documentation=file:///usr/share/doc/headbox/USB_OTG_PLAN.md

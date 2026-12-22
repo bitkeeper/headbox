@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ system/headbox-keep-playback.py: the package's postinst keeps the output device of headbox.yml on an upgrade
     (docs/DEBIAN_PACKAGE_PLAN.md, 10). Files in tmp_path, no moOde.
 """

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * CamillaDSP websocket protocol (CamillaDSP 5): message encoding and decoding.
  * Pure functions, no I/O. See docs/VU_METER_PLAN.md §3 for the verified wire format.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The parsed jsonpath expressions are cached (docs/USB_OTG_PLAN.md phase 12): parsing takes ~20 ms on the Pi and
     an apply uses 63 of them. An apply with the cache gives the same config as the first one. A fake client, the
     real config/headbox.yml, no CamillaDSP.

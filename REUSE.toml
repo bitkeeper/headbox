@@ -1,0 +1,33 @@
+# Licensing of the files that can't hold a comment header (REUSE specification 3.3,
+# https://reuse.software). The code files carry their own SPDX header; debian/copyright has the
+# same information for the Debian package.
+version = 1
+
+[[annotations]]
+path = [
+    ".gitignore",
+    ".vscode/**",
+    "**/*.md",
+    "backend/.env.example",
+    "backend/requirements.txt",
+    "backend/requirements-dev.txt",
+    "backend/constraints.txt",
+    "config/**",
+    "data/state.example.yml",
+    "debian/**",
+    "docs/images/**",
+    "ui/.env.example",
+    "ui/package.json",
+    "ui/package-lock.json",
+    "ui/tsconfig*.json",
+    "ui/public/manifest.json",
+    "ui/public/robots.txt",
+]
+SPDX-FileCopyrightText = "2026 bitkeeper <headbox@bitlab.nl>"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+[[annotations]]
+path = "backend/tests/autoeq/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Jaakko Pasanen"
+SPDX-License-Identifier = "MIT"

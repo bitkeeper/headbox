@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
 <script lang="ts">
   /**
    * The in / out selector of the level views: two leds and a button that switches between the

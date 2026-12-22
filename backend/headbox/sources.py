@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The sources of the SOURCE view (docs/USB_OTG_PLAN.md, phases 3, 8, 9 and 10), configured in sources.yml.
 
     Two types:

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 import { describe, expect, test } from 'vitest';
 import { MeterBallistics, NEEDLE_INTEGRATION_MS, NeedleBallistics, PPM_FALL_DB_PER_SEC, RmsBallistics } from './ballistics';
 

@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 set -e
 
 # Copy the CamillaDSP config to the moOde configs folder, on install and on every upgrade: the

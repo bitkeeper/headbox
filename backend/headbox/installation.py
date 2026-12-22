@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ What this installation offers, read once when the app starts: the rooms and crossfeed modes of the views
     (rooms.yml, crossfeed.yml), the room file download and rates (HEADBOX_ROOM_DOWNLOAD, HEADBOX_ROOM_RATES) and the
     configured sources (sources.yml with HEADBOX_USB_BITS and HEADBOX_USB_VOLUME)

@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Knob of the eq editor: the existing knob (KnobLog for frequency and Q, KnobDb for gains) with
   skinEq, the value ring around it, the min / max text below the ring and the label.
 -->

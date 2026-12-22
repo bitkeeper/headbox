@@ -3,6 +3,9 @@
  * https://github.com/hugozap/react-rotary-knob-skin-pack
  *
  * Copyright 2018 Hugo Zapata, MIT License
+ *
+ * SPDX-FileCopyrightText: 2018 Hugo Zapata
+ * SPDX-License-Identifier: MIT
  */
 import type { KnobSkin } from './types';
 

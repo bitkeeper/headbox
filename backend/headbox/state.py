@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The state of headbox: the main settings, the current preset, the stored presets and the peq profiles. Loaded
     from data/state.yml and data/peq.yml when the app starts (State.load), written by StateStore: STORE_DELAY_S after
     the last change, atomically, so a knob turn results in one write and a power loss never leaves half a file.

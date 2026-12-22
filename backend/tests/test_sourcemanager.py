@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The SourceManager with a fake Switcher: the switch, the fallback to the home source, a source waiting for its
     card (phase 10) and the MPD resume flag. No systemd, no mpc. """
 

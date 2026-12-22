@@ -629,3 +629,17 @@ reading the pc's rate for the USB source don't work.
   (CC BY-NC-SA 4.0). They are not part of headbox: the device downloads them from the dataset.
 - The crossfeed filter parameters are calculated as in the `parameter_computation.pl` script of
   [camilladsp-crossfeed](https://github.com/Wang-Yue/camilladsp-crossfeed) by Wang Yue.
+- The rotary knob is a Svelte port of
+  [react-rotary-knob](https://github.com/hugozap/react-rotary-knob) by Hugo Zapata (MIT license),
+  with the input handling of [d3-drag](https://github.com/d3/d3-drag) by Mike Bostock (ISC
+  license). The knob skin is the "s10" skin of
+  [react-rotary-knob-skin-pack](https://github.com/hugozap/react-rotary-knob-skin-pack) by Hugo
+  Zapata (MIT license).
+
+## License
+
+headbox is licensed under the GNU General Public License, version 3 only (GPL-3.0-only); the
+full text is in [LICENSE](LICENSE). A few parts carry their own licenses, listed in
+[debian/copyright](debian/copyright): the `calc_filters` port in `backend/headbox/bs2b.py`
+(BSD-3-Clause), the knob in `ui/src/lib/knob/` (`Knob.svelte` and `knobMath.ts`: MIT and ISC;
+`skinS10.ts`: MIT) and the AutoEq test data in `backend/tests/autoeq/` (MIT).

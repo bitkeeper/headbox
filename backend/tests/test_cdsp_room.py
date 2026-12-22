@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The room in the CamillaDSP config (BRIR_PLAN.md phase 4): a rejected update with the room on is sent again
     without the room, and the next room selection switches the room on again. A fake client, no CamillaDSP.
 """

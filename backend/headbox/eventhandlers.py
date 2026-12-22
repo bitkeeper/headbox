@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The socket.io events: one method per state key, marked with @socketio_event and registered by its name, so the
     method name is the event name and the state key. Also the CamillaDSP monitor.
 

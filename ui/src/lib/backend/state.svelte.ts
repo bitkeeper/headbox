@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Application state, mirrored from the headbox backend via socket.io.
  * Replaces the React SocketContext/SocketProvider.

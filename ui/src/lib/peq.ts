@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Parametric EQ (headbox PEQ_PLAN.md): frequency response of the bands for the eq graph.
  *

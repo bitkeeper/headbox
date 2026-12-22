@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Enter a value of the eq editor exactly, shown at the top of the editor so the on screen keyboard
   of the browser doesn't cover it:
   - a number (long press or double click on a knob): Enter (or ok) applies the value, clamped to

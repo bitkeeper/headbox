@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Sliders of the graphic EQ (headbox PEQ_PLAN.md phase 5), one per band, lined up with the
   frequencies of the EqGraph above them.
   - the handle: dragging it changes the gain (relative, in 0.1 dB steps, it hangs at 0 dB), a tap only

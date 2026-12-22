@@ -3,8 +3,10 @@
 #
 # calc_filters is a port of the parameter_computation.pl script from
 # https://github.com/Wang-Yue/camilladsp-crossfeed, Copyright (c) 2021, Yue Wang, BSD 3-Clause License
-# (the full text is in debian/copyright). The rest of this file is headbox's own, GPL-3.0-or-later.
-# SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause
+# (the full text is in debian/copyright). The rest of this file is headbox's own, GPL-3.0-only.
+# SPDX-FileCopyrightText: 2021 Yue Wang
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only AND BSD-3-Clause
 
 from dataclasses import dataclass
 from math import log, log10, sqrt

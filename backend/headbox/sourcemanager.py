@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ Which source plays (docs/USB_OTG_PLAN.md, phases 9 and 10): the sources this installation supports, the switch
     to the one the user selects, the fallback to the home source when a switch fails, and the selected Alsa source's
     unit following its card. The handoff itself is sources.Switcher.

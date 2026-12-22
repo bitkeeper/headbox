@@ -13,8 +13,8 @@ Done:
 - The code changes of 1: all `HEADBOX_*` variables in `settings.py`, the config and state folders
   for systemd, `127.0.0.1` as CamillaDSP default (commit 41bc89e).
 - One version, `VERSION` in `settings.py` (0.1.0); `main.py --version` prints it (7).
-- `LICENSE` (GPL v3); `debian/copyright` with the BSD-3-Clause port `calc_filters` in
-  `xfbsb2settings.py` and the AutoEq test data (MIT).
+- `LICENSE` (GPL v3 only); `debian/copyright` with the BSD-3-Clause port `calc_filters` in
+  `bs2b.py`, the MIT knob skin and the AutoEq test data (MIT).
 - The `debian/` skeleton of 8, with the build output in `.gitignore`. Checked without a build:
   the scripts' shell syntax, the version check in `rules` (a mismatch stops the build),
   `systemd-analyze verify` of the unit. Port 9090 is free on moOde.
@@ -287,13 +287,17 @@ the nodesource package (24) satisfies.
   `npm test` (vitest). Build-Depends `python3-pytest` plus what the tests import (`python3-aiohttp`,
   `python3-yaml`); more runtime packages follow when there are tests for more modules. Skipped with
   `DEB_BUILD_OPTIONS=nocheck`.
-- ✅ **License.** GPL-3.0-or-later, `LICENSE` in the repository root (the same text as mweb).
+- ✅ **License.** GPL-3.0-only (version 3 only, not "or later"), `LICENSE` in the repository root (the same text as mweb).
   `debian/copyright` also names:
-  - `backend/headbox/xfbsb2settings.py`: only `calc_filters` is a port of
+  <!-- REUSE-IgnoreStart -->
+  - `backend/headbox/bs2b.py`: only `calc_filters` is a port of
     `parameter_computation.pl` of camilladsp-crossfeed, Copyright (c) 2021, Yue Wang,
-    BSD-3-Clause (compatible with GPL v3). The rest of the file is headbox's own, GPL-3.0+. The
-    file header says so, with the copyright line and `SPDX-License-Identifier: GPL-3.0-or-later AND
+    BSD-3-Clause (compatible with GPL v3). The rest of the file is headbox's own, GPL-3.0-only. The
+    file header says so, with the copyright line and `SPDX-License-Identifier: GPL-3.0-only AND
     BSD-3-Clause`.
+  <!-- REUSE-IgnoreEnd -->
+  - `ui/src/lib/knob/skinS10.ts`: the knob skin of react-rotary-knob-skin-pack, Hugo Zapata, MIT
+    (built into the UI).
   - `backend/tests/autoeq/*`: AutoEq test data, Jaakko Pasanen, MIT (not installed).
 - ✅ **`.gitignore`**: the build output in `debian/` (`files`, `*.substvars`, `*.debhelper*`,
   `debhelper-build-stamp`, `.debhelper/`, `headbox/`). The `.deb`, `.buildinfo` and `.changes` land
@@ -312,7 +316,7 @@ the nodesource package (24) satisfies.
 | `headbox.postrm` | purge of the state folder and the copied `headbox.yml` |
 | `headbox.docs` | `README.md` |
 | `headbox.lintian-overrides` | the UI's `index.html` and `robots.txt` are not documentation; `prerm` calls `systemctl` for the glob of the source instances |
-| `changelog`, `copyright`, `source/format`, `source/options` | `3.0 (native)`; `tar-ignore` for `node_modules`, `ui/dist`, the venv and the runtime state; copyright: GPL-3.0+ and the AutoEq test data (MIT) |
+| `changelog`, `copyright`, `source/format`, `source/options` | `3.0 (native)`; `tar-ignore` for `node_modules`, `ui/dist`, the venv and the runtime state; copyright: GPL-3 (version 3 only), the knob skin and the AutoEq test data (MIT) |
 
 `${python3:Depends}` from `dh_python3` only adds `python3`; it doesn't detect the imports of
 private modules. The packages above are listed by hand.
@@ -437,4 +441,4 @@ In the package, not in the backend: before installing the shipped file, `postins
 6. `camilladsp` and `mweb` are Suggests, not Recommends: neither is needed to run headbox.
 7. One version for backend, UI and package; `main.py --version` prints it.
 8. `autoeq_import.py` is not in the package.
-9. License GPL-3.0-or-later.
+9. License GPL-3.0-only.

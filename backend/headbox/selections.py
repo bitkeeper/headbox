@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ Selection lists of the views, from the yml files in the config folder:
     - rooms.yml: binaural room responses of the room view (BRIR_PLAN.md phase 2)
     - crossfeed.yml: crossfeed modes of the crossfeed view

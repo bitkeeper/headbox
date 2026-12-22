@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Frequency response of the parametric EQ on a black display:
   - white line: total response of the enabled bands (without the preamp); when the eq is off
     flat (`flatWhenOff`, eq view: what is heard) or dimmed (eq editor: still shows what is edited)

@@ -129,8 +129,7 @@ environment variables.
 ## Possibly configurable
 
 - **UI display options**: bar or needle meters (since 0.6.0 the backend key `ui_layout`,
-  `docs/LAYOUT_TOGGLE_PLAN.md`) and the swipe to the moOde UI (disabled, with a hardcoded IP as
-  fallback for `VITE_SWIPE_URL`). Both can become `.env` options.
+  `docs/LAYOUT_TOGGLE_PLAN.md`). The swipe to the moOde UI is removed: the mweb browser does it.
 - **Volume range**: the volume knob runs from -60 to 0 dB (`ui/src/views/Volume.svelte`). The
   useful range depends on headphones and amplifier; a configurable maximum also protects the
   ears.

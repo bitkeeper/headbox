@@ -1,3 +1,14 @@
+<!--
+SPDX-FileCopyrightText: 2018 Hugo Zapata
+SPDX-FileCopyrightText: 2010-2021 Mike Bostock
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only AND MIT AND ISC
+
+A port of react-rotary-knob 3.0.3 (https://github.com/hugozap/react-rotary-knob, MIT) with the
+input handling of d3-drag 3.0.0 (https://github.com/d3/d3-drag, ISC). The changes and additions
+are headbox's own (GPL-3.0-only).
+-->
+
 <script lang="ts" module>
   let instanceCount = 0;
 

@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
 /* kiosk display (1920 x 550): a smaller browser window scales the ui down (--ui-scale, see
    lib/uiscale.ts) to at most 0.6, below that the window gets scrollbars (on the viewport, so only
    html sets it) */

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 import { expect, test } from 'vitest';
 import { lin2db, db2lin } from './dbconv';
 import { isEqual } from './helpers';

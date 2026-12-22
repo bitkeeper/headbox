@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ The room files (BRIR_PLAN.md phases 4 to 6): the url and file names in rooms.yml, the missing check,
     the download, from a local aiohttp test server (no internet), and the files of the other sample rates
 """

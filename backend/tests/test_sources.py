@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """ sources.py: sources.yml, what this installation supports, the capture swap in headbox.yml and the handoff of
     the DAC (docs/USB_OTG_PLAN.md, phases 3, 8, 9 and 10). systemctl, mpc, the port and /sys are fakes: no test touches
     the device, and the tests also run on Windows.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Scales the ui (designed for the 1920 x 550 kiosk display) to fit the browser window, between
  * MIN_SCALE and MAX_SCALE. Below MIN_SCALE the window scrolls. The factor goes to the css variable

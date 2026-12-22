@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Peak-hold marker for a vu bar: a new peak is held for `holdMs`, then falls at
  * `fallDbPerSec` until `floor`. A higher peak (than the falling marker) takes over at once.

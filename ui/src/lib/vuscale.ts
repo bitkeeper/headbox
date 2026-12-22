@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+// SPDX-License-Identifier: GPL-3.0-only
+
 /**
  * Calibration shared by all level meters (VuBar, VuScale, VuNeedle): dBFS, linear in dB,
  * from METER_MIN to METER_MAX. 0 dBFS is full scale; like the CamillaDSP GUI the scale goes

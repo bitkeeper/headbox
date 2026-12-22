@@ -1,4 +1,9 @@
 <!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<!--
   Ring around a knob with skinEq (eq editor): the value as a light arc over a dark track of
   `angle` degrees, symmetric around 12 o'clock. Laid over the knob, same viewBox as the skin.
 -->

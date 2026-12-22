@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Headbox USB gadget: the Pi as a USB Audio Class 2 sound card for a pc (USB OTG).
 #
 #   headbox-gadget.sh start      create the gadget and bind it to the USB device controller
