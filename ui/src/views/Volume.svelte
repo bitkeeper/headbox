@@ -6,7 +6,7 @@
   import { setMute, setUiLayout, setVolumeLevel } from '../lib/backend/emit';
 
   const layouts: { layout: UiLayout; title: string }[] = [
-    { layout: 'classic', title: 'LED' },
+    { layout: 'classic', title: 'BAR' },
     { layout: 'meters', title: 'VU' },
   ];
 </script>
