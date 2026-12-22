@@ -1,3 +1,16 @@
+headbox (0.7.2) unstable; urgency=medium
+
+  * The layout selector in the Volume box is labelled BAR / VU instead of
+    LED / VU.
+  * License: GPL-3.0-only (version 3 only, not "or later") everywhere,
+    with SPDX headers in the sources and a REUSE.toml for the other files
+    (REUSE 3.3). debian/copyright and the README now credit the knob's
+    sources: react-rotary-knob (MIT) and d3-drag (ISC).
+  * The unused swipe to the moOde UI (swipe.ts, VITE_SWIPE_URL) is
+    removed; the mweb browser does it.
+
+ -- bitkeeper <headbox@bitlab.nl>  Tue, 22 Dec 2026 11:22:20 +0100
+
 headbox (0.7.1) unstable; urgency=medium
 
   * The UI scales down to fit a smaller browser window (factor 0.6 to 1.0,
