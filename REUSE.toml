@@ -20,6 +20,10 @@ path = [
     "ui/package.json",
     "ui/package-lock.json",
     "ui/tsconfig*.json",
+    "ui/public/apple-touch-icon.png",
+    "ui/public/favicon.ico",
+    "ui/public/logo192.png",
+    "ui/public/logo512.png",
     "ui/public/manifest.json",
     "ui/public/robots.txt",
 ]

@@ -1,0 +1,11 @@
+<!--
+SPDX-FileCopyrightText: 2026 bitkeeper <headbox@bitlab.nl>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Headbox</title>
+  <rect width="64" height="64" rx="13" fill="#a83339"/>
+  <path d="M16 42V25a11 11 0 0 1 11-11h10a11 11 0 0 1 11 11v17" fill="none" stroke="#fff" stroke-width="6"/>
+  <rect x="10" y="33" width="14" height="19" rx="4" fill="#fff"/>
+  <rect x="40" y="33" width="14" height="19" rx="4" fill="#fff"/>
+</svg>
