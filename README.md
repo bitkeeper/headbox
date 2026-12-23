@@ -1,4 +1,4 @@
-# Headbox
+# <img src="ui/public/logo.svg" alt="" width="40" height="40" align="top" hspace="8">Headbox
 
 - [Headbox](#headbox)
   - [Features](#features)
