@@ -1,3 +1,11 @@
+headbox (0.7.3) unstable; urgency=medium
+
+  * A Headbox logo (ui/public/logo.svg), used as the browser tab icon, the
+    home screen icon and the icon of the installed web app, instead of the
+    default React icons.
+
+ -- bitkeeper <headbox@bitlab.nl>  Wed, 23 Dec 2026 22:17:49 +0100
+
 headbox (0.7.2) unstable; urgency=medium
 
   * The layout selector in the Volume box is labelled BAR / VU instead of
