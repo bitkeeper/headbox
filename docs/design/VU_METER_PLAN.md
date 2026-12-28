@@ -1,8 +1,9 @@
 # HeadboxUI: level meters (VU bars and needle meters), design and plan
 
-Status: **implemented** (2026-10-05), except steps 9 and 10 and the open points in §7.2.
+Status: **implemented** (2026-10-05; the redraw limit, step 17, 2026-12-28), except steps 9 and 10
+and the open points in §7.2.
 Scope: `C:\data\work\headboxui` (Svelte 5 + TypeScript). The headbox backend (`C:\data\work\headbox`)
-only got the read-only event `cdsp_location` (§4.9).
+only got the read-only events `cdsp_location` (§4.9) and `meter_fps` (§4.11).
 
 ---
 
@@ -286,6 +287,10 @@ src/lib/vuscale.ts      shared meter calibration (range, ticks, zones, clip thre
 src/lib/vuscale.test.ts vitest
 src/lib/ballistics.ts    meter ballistics: VU needle, RMS bar, PPM fall rate (pure, one class with a mode)
 src/lib/ballistics.test.ts vitest
+src/lib/meterfps.svelte.ts  redraws per second: backend event `meter_fps`, `?meter_fps=` in the url (§4.11)
+src/lib/meterfps.test.ts vitest
+src/lib/meterframes.ts   the animation frames of all meters, limited to that rate (§4.11)
+src/lib/meterframes.test.ts vitest
 src/components/VuBar.svelte     vertical led-style bar, one channel
 src/components/VuScale.svelte   dB labels next to the bars
 src/components/VuNeedle.svelte  analog needle meter, one channel
@@ -327,7 +332,7 @@ One calibration for all meters, so the bars and the needle always read the same:
   RMS ballistics (§4.10).
 - **Peak marker:** a white line at the peak-hold position (`PeakHold` as a PPM: held 1.5 s, then
   falls at 11.8 dB/s).
-- One `requestAnimationFrame` loop drives both, only while either is moving.
+- One loop drives both (`meterFrames`, §4.11), only while either is moving on the scale.
 
 `VuScale.svelte` prints `METER_TICKS` with the same height, so the labels line up with the bars.
 
@@ -512,8 +517,8 @@ How it runs:
 - Pure and timestamp-driven like `PeakHold`: `step(levelDb, dtMs)` returns the position;
   the needle integrates in 1 ms sub-steps, the RMS average is exact for any step. So the result
   doesn't depend on the frame rate (tested at 30, 60 and 144 fps).
-- The components run `requestAnimationFrame` only while the meter moves, and stop when
-  `settled()`. The 30 ms CSS transitions are gone; the simulation interpolates.
+- The components request frames (since step 17 through `meterFrames`, §4.11) only while the meter
+  moves, and stop when `settled()`. The 30 ms CSS transitions are gone; the simulation interpolates.
 - Delay correction (§4.8): the meters' own lag is the intended behaviour, not latency to
   correct, so `UI_LATENCY_MS` is now just the frame (16 ms).
 - Tests (`lib/ballistics.test.ts`, 17): rise to 99 % in 300 ms, overshoot 1–2 % (needle) and none
@@ -537,6 +542,61 @@ lag noticeably.
 
 The feel still has to be judged on the display; each meter has one constant to tune
 (`NEEDLE_INTEGRATION_MS`, `INTEGRATION_MS`, `NEEDLE_DAMPING`, `PPM_FALL_DB_PER_SEC`).
+
+### 4.11 Redraw limit and switching the meters off (step 17, implemented 2026-12-28)
+
+A user reported a high CPU load with the meters active, on a Pi 3B with a local display, where the
+browser and CamillaDSP share the CPU. CamillaDSP sends about 22 level events per second, but the
+ballistics (§4.10) move the meters on **every** animation frame, 60 per second. During music they
+never settle, so the loop never stops.
+
+**Setting:** `HEADBOX_METER_FPS` in `/etc/headbox/headbox.conf`, read once by the backend.
+
+| Value | Meaning |
+|---|---|
+| `1` … `60` | at most this many redraws per second; default **30** |
+| `0` | meters off: no redraws and no connections to CamillaDSP |
+| above 60 | 60, with a warning in the log |
+| negative, or not a whole number | 30, with a warning in the log |
+
+There is no separate value for "connected, but no redraws": it would use CPU for a meter that looks
+broken.
+
+- **Event `meter_fps`** (backend → UI only, on connect, a number). It is sent before
+  `cdsp_location`, so the UI knows it before it can connect to CamillaDSP. It is a setting of the
+  installation, not part of the state or a preset. A backend that doesn't send it: 30.
+- **`?meter_fps=15`** in the page url overrides it for that screen, with the same values: for example
+  the local display slower than a pc, or off (`0`) on one screen. An invalid value is ignored, with
+  a console warning.
+- **Off:** the views don't call `levels.start()`, so neither the level nor the query connection is
+  opened. The title reads "levels off", the meters are at rest and dimmed, and the IN / OUT button is
+  disabled.
+- **One limiter for all meters** (`meterFrames`): left and right are drawn in the same frame. With a
+  limit each they could take turns, and the browser would paint twice as often.
+- **A timer between redraws.** Requesting every frame and skipping most of them still wakes up the
+  browser at the display's rate, so the next frame is only requested about 17 ms before it is due.
+- **Rates that don't divide the display's rate** (25 on 60 Hz) are right on average, with slightly
+  uneven steps. 60, 30, 20 and 15 are even.
+- **Off the scale the bars stop.** The peak marker falls on to `FLOOR` (-100 dB), up to 3.4 s after it
+  left the scale at -60 dB. The loop now stops at the bottom of the scale, and levels that stay
+  below it start no frames. This always applies, whatever the limit.
+- **The peak marker is only drawn by the loop**, no longer directly on every level event, which came
+  on top of the limit.
+- The delay correction (§4.8) still counts one 16 ms frame. At a low limit the meters lag a bit more,
+  on average half a redraw interval (17 ms at 30, 33 ms at 15). Not corrected.
+
+Measured on a Pi 5 with music playing: headless Chromium (all its processes), 4 to 5 s per run, in %
+of one core. The runs vary by several percent, so these are indications:
+
+| Redraws per second | Bars | Needles |
+|---|---|---|
+| before (60) | 25–27 | 24–33 |
+| 30 | 16–19 | 18–21 |
+| 15 | 10–16 | 11–18 |
+| 0 (off) | 5 | 6 |
+
+The style recalculations are exact: 30, 20 and 15 per second at those limits, and nothing else on
+the page changes. Not measured on a Pi 3B yet; 15 or 20 is the advice there.
 
 ## 5. Layout
 
@@ -564,6 +624,8 @@ The layout is pixel-tuned for 1920×550, and there are already 10 boxes, each 20
 7. **Subscription:** `max_rate` 30, attack 10 ms, release 10 ms (§3.4); the ballistics are in the UI (§4.10).
 8. **Sync:** the meters are delayed by the measured playback buffer (§4.8). The user also lowered
    the CamillaDSP buffers to 512, which lowers the latency of all audio.
+9. **Redraw limit:** 30 per second by default, set by the backend, per screen in the url; 0 is fully
+   off, without connections (§4.11).
 
 ## 7. Implementation
 
@@ -587,6 +649,7 @@ The layout is pixel-tuned for 1920×550, and there are already 10 boxes, each 20
 | 14 | ~~Delay correction, `max_rate` 30, 30 ms transitions~~ **done** | `camilladsp/delay.ts`, `levels.svelte.ts`, `protocol.ts`, `.env.example` | `npm test`; live: 6 / 18 ms |
 | 15 | ~~Meter ballistics in the UI~~ **done** (§4.10), one class with a mode set by the view: subscription attack/release 10 ms; needle as VU meter (300 ms up and down, ≈ 1–1.5 % overshoot); bar body as 300 ms RMS meter (symmetric); peak marker as PPM (hold 1.5 s, 11.8 dB/s) | `lib/ballistics.ts` + test, `VuNeedle`, `VuBar`, `peakhold` options, `levels.svelte.ts` | `npm test` (17 ballistics tests); live screenshots; the feel is to be judged on the display |
 | 16 | ~~Stale on repeated values (§4.5)~~ **done**: keep the raw levels of the last event; a repeat doesn't re-arm the stale timer and is dropped once stale; on stale with repeats arriving: `FLOOR` and re-arm, no resubscribe. Update the module comment | `camilladsp/levels.svelte.ts`, `levels.test.ts` | `npm test`: repeats for > `staleMs` + delay → `FLOOR`; a repeat after that stays `FLOOR`; a differing event shows again; no `StopSubscription`/resubscribe while repeats arrive; no events at all still resubscribes; polling repeats → `FLOOR`. Live: stop the USB source on the pc, meters drop within ~0.5 s |
+| 17 | ~~Redraw limit, meters off, no redraws off the scale (§4.11)~~ **done** | backend `settings.py`, `installation.py`, `eventhandlers.py`; UI `lib/meterfps.svelte.ts`, `lib/meterframes.ts`, `VuBar`, `VuNeedle`, `LevelsSides`, `LevelsBar`, `LevelsVu`, `peakhold.ts`, `backend/socket.ts` | `npm test`, `pytest`; live in headless Chromium: redraws per second, connections, CPU |
 | 9 | Fake level source for development: `VITE_CDSP_FAKE=1` feeds the store with generated levels, so no CamillaDSP is needed | `camilladsp/levels.svelte.ts` | UI works offline |
 | 10 | Documentation | `CLAUDE.md` (Architecture: the `camilladsp/` module and its read-only rule; Known gaps) | review |
 
@@ -600,6 +663,7 @@ The layout is pixel-tuned for 1920×550, and there are already 10 boxes, each 20
 - **Real clipping on OUT:** let the PEAK LED also light on `levels.clipping` (CamillaDSP's
   clipped-sample counter) when OUT is selected.
 - **Persist the selections** (`meter`, IN/OUT) in the backend, like the other settings.
+- **Redraw limit on a Pi 3B** (§4.11): measure the CPU load at 30, 20 and 15 with a local display.
 - **Headphone view:** decide where it goes once it is more than a placeholder.
 
 ## 8. Testing against the live system

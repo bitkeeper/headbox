@@ -21,7 +21,7 @@ The modules import each other script style (`from eventhandlers import ...`, not
 
 Tests: `tests/test_autoeq.py`, with the test data in `tests/autoeq/` (a few AutoEq files), no clone
 and no internet needed, `tests/test_peq.py` (the graphic EQ bands, preamp and mode), `tests/test_configuration.py` (the checks of the values from the UI and the
-state file), `tests/test_state.py` (loading `state.yml` and `peq.yml`, the delayed store),
+state file), `tests/test_installation.py` (`HEADBOX_METER_FPS`), `tests/test_state.py` (loading `state.yml` and `peq.yml`, the delayed store),
 `tests/test_eventhandlers.py` (the handlers with a fake socket.io and a fake CamillaDSP),
 `tests/test_sourcemanager.py` (switching, the fallback and a waiting source, with a fake `Switcher`),
 `tests/test_cdsp_*.py` (the config changes on the real `headbox.yml` with a fake client),
@@ -46,7 +46,7 @@ developing, `HEADBOX_AUTOEQ_URL=tests/autoeq/results` has a few results.
 - `state.py`: `State` (`config`, `preset`, `presets`, `profiles`), loaded by `State.load` from
   `data/state.yml` and `data/peq.yml`, and `StateStore`, the delayed and atomic write.
 - `installation.py`: `Installation`, what the yml files and the settings offer, read once at the
-  start: rooms, crossfeed modes, the room download and rates, the configured sources.
+  start: rooms, crossfeed modes, the room download and rates, the configured sources, the meters' redraw limit.
 - `sourcemanager.py`: `SourceManager`, which source plays: the startup selection, the switch, the
   fallback to the home source, the selected Alsa source following its card, the MPD resume flag.
 - `values.py`: `is_number`, `clamp`, `is_url`, shared by the modules.
@@ -172,6 +172,9 @@ folder.
   `C:\data\work\AutoEq\results`. Use the clone while developing and testing, so GitHub isn't
   loaded with test traffic. `peq_autoeq_upload` takes a ParametricEQ file (Equalizer APO format,
   at most 1 LSC, 1 HSC and 8 PK) uploaded from a pc; it needs no internet.
+- `meter_fps` (backend -> UI only, on connect, before `cdsp_location`): the redraw limit of the level
+  meters, `HEADBOX_METER_FPS` checked by `installation.meter_fps` (0: off;
+  `docs/design/VU_METER_PLAN.md` 4.11).
 - `backend_id` (backend -> UI only, the first event on connect): `BACKEND_ID`, a new uuid at every
   start. An open UI that sees another id on a reconnect reloads the page (a deployment reaches the
   browsers).

@@ -11,24 +11,30 @@ SPDX-License-Identifier: GPL-3.0-only
   import Box from '../components/Box.svelte';
   import LevelsSides from '../components/LevelsSides.svelte';
   import VuNeedle from '../components/VuNeedle.svelte';
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import { levels, levelsSide } from '../lib/camilladsp';
+  import { meterFps } from '../lib/meterfps.svelte';
 
   const shown = $derived(levels[levelsSide.side]);
 
   // one ballistics mode for the needles (lib/ballistics.ts)
   const mode = 'vu';
 
-  // levels read directly from CamillaDSP; onMount (untracked), because start() reads
-  // connection state that must not re-run this
-  onMount(() => {
-    levels.start();
-    return () => levels.stop();
+  // HEADBOX_METER_FPS=0 or ?meter_fps=0: no connection to CamillaDSP
+  const off = $derived(meterFps() === 0);
+  const on = $derived((meterFps() ?? 0) > 0);
+
+  // levels read directly from CamillaDSP, once the setting is known; untracked, because start()
+  // and stop() read connection state that must not re-run this
+  $effect(() => {
+    if (!on) return;
+    untrack(() => levels.start());
+    return () => untrack(() => levels.stop());
   });
 </script>
 
 <!-- width from the column it is in (stretch), height of a half box -->
-<Box title="levels" style="height: 245px; width: auto; align-self: stretch">
+<Box title={off ? 'levels off' : 'levels'} style="height: 245px; width: auto; align-self: stretch">
   <div class="Levels-wide" class:Levels-offline={levels.status !== 'connected'} title={levels.lastError ?? undefined}>
     <div class="Levels-wide-needle">
       <VuNeedle level={shown.rms[0]} peak={shown.peak[0]} ballistics={mode} label="L" width="100%" />
@@ -37,7 +43,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <VuNeedle level={shown.rms[1]} peak={shown.peak[1]} ballistics={mode} label="R" width="100%" />
     </div>
     <div class="Levels-wide-sides">
-      <LevelsSides />
+      <LevelsSides {off} />
     </div>
   </div>
 </Box>

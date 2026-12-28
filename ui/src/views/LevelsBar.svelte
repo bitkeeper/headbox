@@ -9,8 +9,9 @@ SPDX-License-Identifier: GPL-3.0-only
   import LevelsSides from '../components/LevelsSides.svelte';
   import VuBar from '../components/VuBar.svelte';
   import VuScale from '../components/VuScale.svelte';
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import { levels, levelsSide } from '../lib/camilladsp';
+  import { meterFps } from '../lib/meterfps.svelte';
 
   const shown = $derived(levels[levelsSide.side]);
 
@@ -19,15 +20,20 @@ SPDX-License-Identifier: GPL-3.0-only
   // one ballistics mode for the bars (lib/ballistics.ts)
   const mode = 'rms';
 
-  // levels read directly from CamillaDSP; onMount (untracked), because start() reads
-  // connection state that must not re-run this
-  onMount(() => {
-    levels.start();
-    return () => levels.stop();
+  // HEADBOX_METER_FPS=0 or ?meter_fps=0: no connection to CamillaDSP
+  const off = $derived(meterFps() === 0);
+  const on = $derived((meterFps() ?? 0) > 0);
+
+  // levels read directly from CamillaDSP, once the setting is known; untracked, because start()
+  // and stop() read connection state that must not re-run this
+  $effect(() => {
+    if (!on) return;
+    untrack(() => levels.start());
+    return () => untrack(() => levels.stop());
   });
 </script>
 
-<Box title="levels">
+<Box title={off ? 'levels off' : 'levels'}>
   <div style="padding-top: 24px"></div>
   <div class="Levels-meters" class:Levels-offline={levels.status !== 'connected'} title={levels.lastError ?? undefined}>
     <VuBar level={shown.rms[0]} peak={shown.peak[0]} ballistics={mode} label="L" height={BAR_HEIGHT} />
@@ -35,7 +41,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <VuBar level={shown.rms[1]} peak={shown.peak[1]} ballistics={mode} label="R" height={BAR_HEIGHT} />
   </div>
   {#snippet bottom()}
-    <LevelsSides />
+    <LevelsSides {off} />
   {/snippet}
 </Box>
 

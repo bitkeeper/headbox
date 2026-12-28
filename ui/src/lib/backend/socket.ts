@@ -8,6 +8,7 @@ import { io, type Socket } from 'socket.io-client';
 import { hb, connection, cdsp, preset, peq, autoEq, labels, about, stateKeys, type CdspStatus, type HeadboxState, type SourceInfo, type StateKey } from './state.svelte';
 import type { AutoEqResults, PeqProfile, PeqProfiles } from '../peq';
 import { setCdspLocation } from '../camilladsp/config.svelte';
+import { defaultMeterFps, setMeterFps } from '../meterfps.svelte';
 import { onBackendId } from './restart';
 
 /** one event per state key, same payload type in both directions */
@@ -15,6 +16,8 @@ type StateEvents = { [K in StateKey]: (value: HeadboxState[K]) => void };
 
 /** backend -> ui only: read-only info, not part of hb */
 type InfoEvents = {
+  /** redraws per second of the level meters, 0: off; sent before cdsp_location */
+  meter_fps: (value: unknown) => void;
   /** CamillaDSP websocket location {host, port}, validated by the camilladsp module */
   cdsp_location: (value: unknown) => void;
   cdsp_status: (value: CdspStatus) => void;
@@ -82,7 +85,11 @@ export function initSocket() {
   for (const key of stateKeys) {
     bindState(key);
   }
-  socket.on('cdsp_location', setCdspLocation);
+  socket.on('meter_fps', setMeterFps);
+  socket.on('cdsp_location', (value) => {
+    defaultMeterFps(); // an older backend sent no meter_fps
+    setCdspLocation(value);
+  });
   socket.on('cdsp_status', (status) => (cdsp.status = status));
   socket.on('preset_dirty', (dirty) => (preset.dirty = dirty));
   socket.on('crossfeed_labels', (value) => (labels.crossfeed = value));

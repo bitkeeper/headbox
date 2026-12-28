@@ -98,6 +98,14 @@ label in the Volume box (two leds and a button, like IN / OUT) switches between 
 survives a switch. The meters-only view props (`half`, `row`) default to the classic look, so classic must stay pixel-identical: compare a 1920×550 screenshot with the
 previous build after a change to these views.
 
+## Level meters
+
+The meters draw on animation frames through `meterFrames` (`lib/meterframes.ts`), one limiter shared by
+all of them: don't call `requestAnimationFrame` in a meter, and don't change what it shows outside its
+`tick`. The limit is `meterFps()` (`lib/meterfps.svelte.ts`): the backend event `meter_fps`, or
+`?meter_fps=` in the page url. 0 is off (the views don't start `levels`), null is not known yet. See
+`../docs/design/VU_METER_PLAN.md` 4.11.
+
 ## Working against the live backend
 
 The backend on :9090 drives real audio hardware (CamillaDSP at 192.168.178.33).

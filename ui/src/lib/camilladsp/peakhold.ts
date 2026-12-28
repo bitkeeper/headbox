@@ -48,9 +48,12 @@ export class PeakHold {
     return Math.max(this.floor, this.#peak - (this.fallDbPerSec * falling) / 1000);
   }
 
-  /** true when the marker rests at the floor: nothing to animate until the next update */
-  settled(now: number): boolean {
-    return this.at(now) <= this.floor;
+  /**
+   * true when the marker is at or below `bottom` (the bottom of the scale; default the floor):
+   * nothing to animate until the next update
+   */
+  settled(now: number, bottom = this.floor): boolean {
+    return this.at(now) <= bottom;
   }
 
   reset() {

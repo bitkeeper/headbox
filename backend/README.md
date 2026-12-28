@@ -33,6 +33,7 @@ development device. VS Code loads `backend/.env` for the terminal and the debugg
 | `HEADBOX_CDSP_PORT` | `1234` | CamillaDSP websocket port |
 | `HEADBOX_CDSP_TITLE` | `Headbox` | Title of the CamillaDSP config the backend controls. The state is only applied while that config is active. |
 | `HEADBOX_PORT` | `9090` | Port of the UI and socket.io |
+| `HEADBOX_METER_FPS` | `30` | Redraws per second of the level meters in the UI, `1` to `60`; `0`: the meters are off. `?meter_fps=15` in the UI's url overrides it for one screen |
 | `HEADBOX_COEFFS_DIR` | `/usr/share/camilladsp/coeffs` | Folder of the room WAV files on the CamillaDSP machine; missing files with a `url` in `rooms.yml` are downloaded to it |
 | `HEADBOX_ROOM_DOWNLOAD` | `auto` | Download of the missing room files: `auto` (when `HEADBOX_COEFFS_DIR` exists on this computer), `on` or `off` |
 | `HEADBOX_ROOM_RATES` | `48000,88200,96000` | Sample rates the room files are made for with sox, besides the 44100 Hz originals |

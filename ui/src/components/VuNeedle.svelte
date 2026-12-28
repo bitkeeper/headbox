@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
 <script lang="ts">
   import { MeterBallistics, type BallisticsMode } from '../lib/ballistics';
+  import { meterFrames } from '../lib/meterframes';
   import {
     METER_CLIP,
     METER_MAX,
@@ -76,31 +77,30 @@ SPDX-License-Identifier: GPL-3.0-only
       }),
   );
 
-  // the needle runs on animation frames while it moves, and stops when settled
+  // the needle runs on animation frames (limited, lib/meterframes.ts) while it moves, and stops when settled
   const meter = $derived(new MeterBallistics(ballistics, min, max));
   let position = $state(0);
-  let frame = 0;
+  let running = false;
   let last = 0;
 
   function tick(now: number) {
     position = meter.step(level, last ? now - last : 0);
     last = now;
-    frame = meter.settled(level) ? 0 : requestAnimationFrame(tick);
+    running = !meter.settled(level);
+    if (running) meterFrames.request(tick);
   }
 
   $effect(() => {
     void level;
     void meter;
-    if (!frame) {
+    if (!running && !meter.settled(level)) {
+      running = true;
       last = 0;
-      frame = requestAnimationFrame(tick);
+      meterFrames.request(tick);
     }
   });
 
-  $effect(() => () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-  });
+  $effect(() => () => meterFrames.cancel(tick));
 
   const needleAngle = $derived(-SWEEP + 2 * SWEEP * position);
 

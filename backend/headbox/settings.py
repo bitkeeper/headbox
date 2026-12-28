@@ -27,6 +27,9 @@ CDSP_TITLE = environ.get('HEADBOX_CDSP_TITLE', 'Headbox')
 # port of the UI and socket.io
 PORT = int(environ.get('HEADBOX_PORT', '9090'))
 
+# redraws per second of the level meters in the UI, 1 to 60; 0: the meters are off. Checked in installation.py
+METER_FPS = environ.get('HEADBOX_METER_FPS', '30')
+
 # directory of the room WAV files on the camilladsp machine
 COEFFS_DIR = environ.get('HEADBOX_COEFFS_DIR', '/usr/share/camilladsp/coeffs')
 # download of the missing room files to COEFFS_DIR: auto (when COEFFS_DIR exists on this computer), on or off
