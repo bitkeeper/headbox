@@ -1,3 +1,16 @@
+headbox (0.7.4) unstable; urgency=medium
+
+  * The level meters are redrawn at most 30 times per second instead of on
+    every animation frame, which lowers the CPU load of the browser (a high
+    load was reported on a Pi 3B with a local display). HEADBOX_METER_FPS in
+    headbox.conf sets the limit (1 to 60); 0 switches the meters off, without
+    a connection to CamillaDSP. ?meter_fps=15 in the url overrides it for one
+    screen.
+  * The led bars stop redrawing once the peak marker is off the scale.
+  * The crossfeed mode Jan Meijer is now spelled Jan Meier.
+
+ -- bitkeeper <headbox@bitlab.nl>  Mon, 28 Dec 2026 12:11:08 +0100
+
 headbox (0.7.3) unstable; urgency=medium
 
   * A Headbox logo (ui/public/logo.svg), used as the browser tab icon, the
