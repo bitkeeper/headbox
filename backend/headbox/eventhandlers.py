@@ -384,6 +384,8 @@ class SioEventHandler:
         # first: a ui that knew another backend reloads the page before it applies any state
         await self.sio.emit('backend_id', BACKEND_ID, sid)
         await self.send_state(sid)
+        # read-only: the redraw limit of the level meters, 0: off. Before cdsp_location, which makes the ui connect
+        await self.sio.emit('meter_fps', self._installation.meter_fps, sid)
         # read-only info: the ui connects to camilladsp itself for monitoring (vu levels)
         await self.sio.emit('cdsp_location', {'host': CDSP_HOST, 'port': CDSP_PORT}, sid)
         await self.sio.emit('cdsp_status', self._cdsp.status.value, sid)

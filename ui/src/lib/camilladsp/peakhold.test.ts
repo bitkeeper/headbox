@@ -104,4 +104,13 @@ describe('PeakHold', () => {
     expect(p.at(1500)).toBe(-60);
     expect(p.settled(1500)).toBe(true);
   });
+
+  test('settled below the bottom of a scale, while it still falls to the floor', () => {
+    const p = create();
+    p.update(-60, 0);
+    expect(p.settled(0, -60)).toBe(true);
+    expect(p.settled(0)).toBe(false);
+    p.update(-50, 0);
+    expect(p.settled(0, -60)).toBe(false);
+  });
 });

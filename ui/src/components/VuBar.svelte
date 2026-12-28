@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <script lang="ts">
   import { PeakHold, FLOOR } from '../lib/camilladsp';
   import { MeterBallistics, PPM_FALL_DB_PER_SEC, type BallisticsMode } from '../lib/ballistics';
+  import { meterFrames } from '../lib/meterframes';
   import { METER_MAX, METER_MIN, METER_RED, METER_YELLOW, meterFraction } from '../lib/vuscale';
 
   let {
@@ -41,36 +42,38 @@ SPDX-License-Identifier: GPL-3.0-only
     `linear-gradient(to top, #3fbf4f 0%, #3fbf4f ${pos(METER_YELLOW)}, #e8c21b ${pos(METER_YELLOW)}, #e8c21b ${pos(METER_RED)}, #e03030 ${pos(METER_RED)}, #e03030 100%)`,
   );
 
-  // bar and peak marker run on animation frames while they move, and stop when settled
+  // bar and peak marker run on animation frames (limited, lib/meterframes.ts) while they move on the scale:
+  // the marker falls on to FLOOR, below min there is nothing to see
   const meter = $derived(new MeterBallistics(ballistics, min, max, FLOOR));
   const hold = new PeakHold({ floor: FLOOR, fallDbPerSec: PPM_FALL_DB_PER_SEC });
   let position = $state(0);
   let marker = $state(FLOOR);
-  let frame = 0;
+  let running = false;
   let last = 0;
+
+  const atRest = (now: number) => meter.settled(level) && hold.settled(now, min);
 
   function tick(now: number) {
     position = meter.step(level, last ? now - last : 0);
     marker = hold.at(now);
     last = now;
-    const done = meter.settled(level) && hold.settled(now);
-    frame = done ? 0 : requestAnimationFrame(tick);
+    running = !atRest(now);
+    if (running) meterFrames.request(tick);
   }
 
   $effect(() => {
     void level;
     void meter;
-    marker = hold.update(peak, performance.now());
-    if (!frame) {
+    const now = performance.now();
+    hold.update(peak, now); // drawn by tick: no redraws besides the limited ones
+    if (!running && !atRest(now)) {
+      running = true;
       last = 0;
-      frame = requestAnimationFrame(tick);
+      meterFrames.request(tick);
     }
   });
 
-  $effect(() => () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-  });
+  $effect(() => () => meterFrames.cancel(tick));
 </script>
 
 <div class="VuBar">

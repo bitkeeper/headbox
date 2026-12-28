@@ -89,6 +89,13 @@ def test_connect_sends_the_backend_id_first_and_the_state(handler):
     keys = [key for key, _value, to in handler.sio.sent if to == 'SID']
     assert {'mono', 'volume_level', 'source_selection', 'peq_profiles', 'room_labels', 'version'} <= set(keys)
 
+def test_connect_sends_meter_fps_before_the_cdsp_location(handler):
+    handler._installation.meter_fps = 0
+    run(handler.connect('SID', {}))
+    keys = [key for key, _value, _to in handler.sio.sent]
+    assert handler.sio.last('meter_fps') == (0, 'SID')
+    assert keys.index('meter_fps') < keys.index('cdsp_location')
+
 def test_switch_echoed_to_all_and_applied(handler):
     run(handler.mono('SID', True))
     assert handler.sio.last('mono') == (True, None)

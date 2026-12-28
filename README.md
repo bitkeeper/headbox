@@ -518,6 +518,13 @@ The pc sees the changed gadget as a new device, so Windows reads the new formats
 control without uninstalling the old one. An invalid value stops the gadget with the reason in
 `systemctl status headbox-gadget`.
 
+## Level meters and CPU load
+
+The level meters are redrawn at most 30 times per second. On a slower Pi with a local display a lower
+limit leaves more CPU for the audio: set `HEADBOX_METER_FPS` in `/etc/headbox/headbox.conf` (1 to 60,
+for a Pi 3 try 20 or 15; 0 switches the meters off) and restart headbox. To change it for one screen
+only, add it to the url: `http://<device>:9090/?meter_fps=15`.
+
 ## Layout
 
 ```
