@@ -42,7 +42,7 @@ From left to right on the main screen:
 - **Gain**: extra gain from -12 to +6 dB.
 - **MS matrix**: makes the stereo image wider or narrower (±12 dB).
 - **Crossfeed**: blends some of each channel into the other ear for a more natural stereo image.
-  There are five modes, from Mild to Strong (including Jan Meijer and Chu Moy), and a feedback
+  There are five modes, from Mild to Strong (including Jan Meier and Chu Moy), and a feedback
   knob of ±12 dB for fine tuning. Crossfeed and room exclude each other: switching one on
   switches the other off.
 - **Room**: hear your headphones as speakers in a real room. Choose one of five rooms.
